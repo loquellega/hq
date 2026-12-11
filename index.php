@@ -1,6 +1,6 @@
 <?php
 /*
- * hq v1.7.0 (2026-11-09) · entrada
+ * hq v1.8.0 (2026-12-10) · entrada
  * Si hay sesión, muestra la base. Si no, pide la contraseña (o la crea la primera vez).
  * Alchemy of Meaning (Alquimia del Significado) · © 2026 Héctor Cruz Juárez · GPL-3.0-or-later
  */

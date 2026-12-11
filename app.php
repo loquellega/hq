@@ -1,13 +1,15 @@
 <?php if (!defined('BASE')) { http_response_code(404); exit; } ?>
 <!doctype html>
 <!--
-  hq v1.7.0 (2026-11-09) · página de inicio personal
+  hq v1.8.0 (2026-12-10) · página de inicio personal
   Parte de la colección Alchemy of Meaning (Alquimia del Significado).
   © 2026 Héctor Cruz Juárez · https://hectorcruz.com.mx · GPL-3.0-or-later
   Datos de clima, aire y mar: Open-Meteo (CC BY 4.0) · calidad del aire: Copernicus CAMS.
   Imágenes: NASA (APOD e Image Library), Art Institute of Chicago (dominio público), Cleveland Museum of Art (CC0).
   Radio: directorio abierto Radio Browser (radio-browser.info); cada estación es de su emisora.
-  Sonido: síntesis procedural propia en Web Audio (modelos físicos de cuerda, tubos, bambú y cuencos), con modos inspirados en Cáustika y Endeles.
+  Sonido: síntesis procedural propia en Web Audio (modelos físicos de cuerda, tubos, bambú y cuencos), con modos inspirados en Cáustika, Endeles y Fulgor.
+  Rayos (modo Paisaje, de Fulgor): Geostationary Lightning Mapper de los satélites GOES de NOAA (dominio público), leídos con h5wasm;
+  fronteras de Natural Earth vía world-atlas (dominio público).
 -->
 <html lang="es">
 <head>
@@ -514,11 +516,78 @@ body.sinui .wrap{visibility:hidden}
 @container (max-width:470px){ .row4 .big,.row3 .big{font-size:19px} }
 #uiBack:hover{color:var(--a-ink-strong);border-color:#555}
 body.sinui #uiBack{display:block}
+
+/* ============ v1.8 · Pomodoro (Productividad) ============
+   El tiempo se teje como un tapete de cuatro vueltas; el punto que avanza es lo vivo (verde). */
+.pomo{padding:12px 14px;display:grid;gap:10px}
+.pomo .ptop{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+.pomo svg{width:clamp(110px,34cqi,170px);height:auto;display:block}
+.pomo .pd{fill:none;stroke:var(--a-line-ctl);stroke-width:1}
+.pomo .pd.on{fill:var(--a-ink);stroke:none}
+.pomo .pd.cur{fill:var(--a-accent);stroke:none}
+.pomo.pausa .pd.on{fill:#8f8f8f}
+.pomo .pfase{font:500 10.5px/1 var(--a-font);letter-spacing:.08em;color:var(--a-ink-dim)}
+.pomo .ptime{font-size:clamp(40px,17cqi,64px);font-weight:200;line-height:1;letter-spacing:-.03em;color:var(--a-ink-strong);margin:6px 0 10px}
+.pomo.run .pfase{color:var(--a-accent-ink)}
+.pomo .pbtns{display:flex;gap:6px;flex-wrap:wrap}
+.pomo .pgo{min-width:88px;justify-content:center}
+.pomo .pgo.on{background:var(--a-accent);border-color:var(--a-accent);color:#0a0a0a;font-weight:600}
+.pomo .pbeads{display:flex;gap:6px;align-items:center}
+.pomo .pbeads i{width:10px;height:10px;border:1px solid var(--a-line-ctl);border-radius:50%}
+.pomo .pbeads i.p{width:7px;height:7px}
+.pomo .pbeads i.l{width:13px;height:13px}
+.pomo .pbeads i.ok{background:var(--a-ink-dim);border-color:var(--a-ink-dim)}
+.pomo .pbeads i.cur{border-color:var(--a-accent);box-shadow:0 0 0 2px var(--a-accent-bg)}
+.pomo .pbeads span{margin-left:auto;font-size:var(--a-size-sm);color:var(--a-ink-dim)}
+.pomo .pint{width:100%;height:28px;padding:0 9px;border:1px solid var(--a-line-ctl);border-radius:var(--a-radius);background:#0d0d0d;color:var(--a-ink);font:400 var(--a-size)/1 var(--a-font)}
+.pomo .pint:focus{outline:0;border-color:#555}
+.pomo .pnota{font-size:var(--a-size-sm);color:var(--a-ink-dim);min-height:14px}
+.pomo .pnota b{font-weight:500;color:var(--a-ink-strong)}
+.pomo details summary{cursor:pointer;font-size:var(--a-size-sm);color:var(--a-ink-dim);list-style:none}
+.pomo details summary::-webkit-details-marker{display:none}
+.pomo details summary:hover{color:var(--a-ink-strong)}
+.pomo .pcfg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.pomo .pcfg label{display:grid;gap:4px;font-size:var(--a-size-sm);color:var(--a-ink-dim)}
+.pomo .pcfg input[type=number]{height:26px;width:100%;padding:0 6px;border:1px solid var(--a-line-ctl);border-radius:var(--a-radius);background:#0d0d0d;color:var(--a-ink);font:400 var(--a-size)/1 var(--a-font)}
+.pomo .pchk{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:var(--a-size-sm);color:var(--a-ink)}
+.pomo .pchk label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.pomo .pchk input{accent-color:var(--a-accent)}
+@container (max-width:300px){ .pomo .ptop{grid-template-columns:1fr;justify-items:center;text-align:center} .pomo .pbtns{justify-content:center} }
+
+/* ============ v1.8 · Paisaje: rayos en vivo (Fulgor) como fondo ============ */
+#rMap,#rFx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;display:none}
+#rFx{z-index:0}
+#rMap{z-index:0;mix-blend-mode:screen}
+body.paisaje #rMap,body.paisaje #rFx{display:block}
+body.paisaje #sky{visibility:hidden}
+body.paisaje{background:#000}
+.dash.paisaje #secs{justify-content:space-between}
+.paisaje .sec{background:rgba(10,10,10,.72)}
+.tormenta{padding:12px 14px;display:grid;gap:10px}
+.tormenta .tst{display:flex;align-items:center;gap:8px;font-size:var(--a-size-sm);color:var(--a-ink-dim)}
+.tormenta .tst .dot{animation:none}
+.tormenta .tst .dot.off{background:var(--a-ink-dim)}
+.tormenta .tst .dot.err{background:var(--bad)}
+.tormenta .tst em{font-style:normal;margin-left:auto}
+.tormenta .tnum{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tormenta .tnum>div{border:1px solid var(--a-line);border-radius:var(--a-radius-sm);padding:9px 10px;background:rgba(255,255,255,.015)}
+.tormenta .tnum b{display:block;font-size:24px;font-weight:200;color:var(--a-ink-strong);line-height:1.1;margin-top:4px}
+.tormenta .tnum b small{font-size:11px;font-weight:400;color:var(--a-ink-dim);margin-left:3px}
+.tormenta .tmeter{height:2px;background:var(--a-line);margin-top:8px}
+.tormenta .tmeter i{display:block;height:100%;width:0;background:var(--a-accent);transition:width .5s}
+.tormenta .tline{font-size:var(--a-size-sm);color:var(--a-ink);line-height:1.5}
+.tormenta .tline span{color:var(--a-ink-dim)}
+.tormenta .tctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tormenta .srng{display:flex;align-items:center;gap:8px;flex:1;min-width:140px}
+.tormenta .tsnd.on{background:var(--a-accent-bg);border-color:var(--a-accent);color:var(--a-accent-ink)}
+.tormenta .tfoot{font-size:10.5px;color:var(--a-ink-dim);line-height:1.5}
+.tormenta .tfoot a{text-decoration:underline;text-underline-offset:2px;text-decoration-color:#555}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <canvas id="sky"></canvas>
+<canvas id="rFx"></canvas><canvas id="rMap"></canvas>
 
 <div class="wrap">
   <div class="top">
@@ -552,6 +621,62 @@ body.sinui #uiBack{display:block}
         </div>
     </section>
 
+    <section class="sec" data-id="pomodoro" data-name="Pomodoro">
+      <div class="body card pomo" id="pomo">
+        <div class="ptop">
+          <svg id="pTapete" viewBox="-100 -100 200 200" role="img" aria-label="Tapete que se teje con el tiempo"></svg>
+          <div>
+            <div class="pfase" id="pFase">enfoque 1 de 4</div>
+            <div class="ptime" id="pTime" aria-live="off">25:00</div>
+            <div class="pbtns">
+              <button class="btn pgo" id="pGo" title="Empezar o pausar (P)">empezar</button>
+              <button class="btn" id="pReset" title="Volver al inicio de esta fase">reiniciar</button>
+              <button class="btn" id="pSkip" title="Pasar a la siguiente fase">saltar</button>
+            </div>
+          </div>
+        </div>
+        <div class="pbeads" id="pBeads" aria-label="Recorrido de la ronda"></div>
+        <input class="pint" id="pInt" maxlength="120" placeholder="¿en qué voy a trabajar?" aria-label="Mi intención" autocomplete="off">
+        <div class="pnota" id="pNota" aria-live="polite"></div>
+        <details>
+          <summary>ajustes del pomodoro</summary>
+          <div class="pcfg">
+            <label>enfoque, min<input type="number" id="pcF" min="1" max="120"></label>
+            <label>pausa, min<input type="number" id="pcP" min="1" max="60"></label>
+            <label>pausa larga<input type="number" id="pcL" min="1" max="90"></label>
+          </div>
+          <div class="pchk">
+            <label><input type="checkbox" id="pcAuto"> seguir solo a la siguiente fase</label>
+            <label><input type="checkbox" id="pcMus"> música durante el enfoque</label>
+            <label><input type="checkbox" id="pcAviso"> aviso del sistema</label>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="sec" data-id="tormentas" data-name="Tormentas">
+      <div class="body card tormenta" id="tormenta">
+        <div class="tst"><span class="dot off" id="rDot"></span><span id="rEstado">rayos en pausa</span><em id="rVia"></em></div>
+        <div class="tnum">
+          <div><span class="lbl">rayos por minuto</span><b id="rRate">—</b><div class="tmeter"><i id="rMeter"></i></div></div>
+          <div><span class="lbl">cerca de ti · 300 km</span><b id="rNear">—</b></div>
+        </div>
+        <div class="tline" id="rClosest"><span>el más cercano:</span> —</div>
+        <div class="tline" id="rMove"><span>la actividad cerca:</span> —</div>
+        <div class="tline" id="rHora"><span>hora de los rayos:</span> —</div>
+        <div class="tctl">
+          <div class="seg" id="rVista"><button data-v="cerca">cerca</button><button data-v="mx">México</button><button data-v="am">América</button></div>
+          <div class="seg" id="rEstilo"><button data-v="glow">destello</button><button data-v="bolt">trazo</button><button data-v="ring">onda</button></div>
+        </div>
+        <div class="tctl">
+          <label class="srng" title="Opacidad del mapa: hasta dejar solo los rayos">mapa<input type="range" class="a-range" id="rMapOp" min="0" max="1" step=".05" aria-label="Opacidad del mapa"></label>
+          <div class="seg" id="rFuente"><button data-v="live">en vivo</button><button data-v="demo">demo</button></div>
+          <button class="btn tsnd" id="rSnd" title="Sonido de las tormentas (generador Fulgor)">♪ fulgor</button>
+        </div>
+        <div class="tfoot">Fulgor · datos GLM de los satélites GOES (NOAA), un minuto atrás del presente. <kbd>h</kbd> deja solo los rayos.</div>
+      </div>
+    </section>
+
     <section class="sec" data-id="ventana" data-name="Ventana">
       <div class="body card photo" id="photo" title="Clic para otra imagen">
         <img id="imgA" alt=""><img id="imgB" alt="">
@@ -579,7 +704,7 @@ body.sinui #uiBack{display:block}
         </div>
         <canvas class="sviz" id="sViz"></canvas>
         <div class="sctl">
-          <div class="seg" id="sModes"><button data-m="enfoque">Enfoque</button><button data-m="caustika">Cáustika</button><button data-m="endeles">Endeles</button><button data-m="radio">Radio</button></div>
+          <div class="seg" id="sModes"><button data-m="enfoque">Enfoque</button><button data-m="caustika">Cáustika</button><button data-m="endeles">Endeles</button><button data-m="fulgor">Fulgor</button><button data-m="radio">Radio</button></div>
           <div class="seg" id="sTimer" title="Sesión"><button data-t="0">∞</button><button data-t="25">25′</button><button data-t="50">50′</button></div>
           <label class="srng" title="Volumen">vol<input type="range" class="a-range" id="sVol" min="0" max="1" step=".01" aria-label="Volumen"></label>
           <label class="srng" id="sEspL" title="Reverberación: qué tan grande se siente el espacio">espacio<input type="range" class="a-range" id="sEsp" min="0" max="1" step=".01" aria-label="Espacio"></label>
@@ -684,7 +809,7 @@ body.sinui #uiBack{display:block}
 
   <footer>
     <span><span id="foot">—</span> · <span id="ver">hq v<?= HQ_VERSION ?></span> · Colección Alchemy of Meaning · Diseño, investigación y desarrollo: <a href="https://hectorcruz.com.mx" target="_blank" rel="noopener">Héctor Cruz Juárez</a></span>
-    <span>Atajos: <b>/</b> buscar · <b>N</b> sitio · <b>E</b> editar · <b>M</b> música · <b>D</b> dados · <b>H</b> ocultar · <b>1–9</b> modos · Datos: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> · CAMS · NASA · Art Institute of Chicago · Cleveland Museum of Art · Euronews · Google News · Waze</span>
+    <span>Atajos: <b>/</b> buscar · <b>N</b> sitio · <b>E</b> editar · <b>M</b> música · <b>D</b> dados · <b>P</b> pomodoro · <b>H</b> ocultar · <b>1–9</b> modos · Datos: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> · CAMS · NASA · Art Institute of Chicago · Cleveland Museum of Art · Euronews · Google News · Waze · NOAA GOES GLM</span>
   </footer>
 </div>
 
@@ -828,13 +953,20 @@ const CONFIG = {
   modes: [
     { id: 'completo', name: 'Completo',
       order: ['reloj','relojes','cielo','|','buscar','ventana','frase','|','sonido','ambiente','noticias','trafico','|','g:Trabajo','g:Artefactos','g:Sitios'],
-      orderMobile: ['reloj','buscar','g:Trabajo','g:Artefactos','sonido','relojes','noticias','ventana','frase','cielo','ambiente','g:Sitios','trafico'], hidden: [] },
+      orderMobile: ['reloj','buscar','g:Trabajo','g:Artefactos','sonido','relojes','noticias','ventana','frase','cielo','ambiente','g:Sitios','trafico'], hidden: ['pomodoro','tormentas'] },
     { id: 'enfoque', name: 'Enfoque',
       order: ['reloj','relojes','sonido','|','buscar','g:Trabajo','g:Artefactos','|','g:Sitios','noticias','|','frase','cielo','ambiente','ventana','trafico'],
-      orderMobile: ['sonido','g:Trabajo','g:Artefactos','buscar','reloj','relojes','g:Sitios','noticias','frase','cielo','ambiente','ventana','trafico'], hidden: ['frase','cielo','ambiente','ventana','trafico'] },
+      orderMobile: ['sonido','g:Trabajo','g:Artefactos','buscar','reloj','relojes','g:Sitios','noticias','frase','cielo','ambiente','ventana','trafico'], hidden: ['frase','cielo','ambiente','ventana','trafico','pomodoro','tormentas'] },
     { id: 'calma', name: 'Calma',
       order: ['reloj','cielo','frase','|','ventana','sonido','|','g:Artefactos','g:Trabajo','|','relojes','buscar','g:Sitios','ambiente','noticias','trafico'],
-      orderMobile: ['reloj','frase','sonido','ventana','g:Artefactos','g:Trabajo','cielo','relojes','buscar','g:Sitios','ambiente','noticias','trafico'], hidden: ['relojes','buscar','g:Sitios','ambiente','noticias','trafico'] }
+      orderMobile: ['reloj','frase','sonido','ventana','g:Artefactos','g:Trabajo','cielo','relojes','buscar','g:Sitios','ambiente','noticias','trafico'], hidden: ['relojes','buscar','g:Sitios','ambiente','noticias','trafico','pomodoro','tormentas'] },
+    { id: 'productividad', name: 'Productividad',
+      order: ['reloj','pomodoro','|','cielo','ambiente','relojes','|','sonido','buscar','g:Trabajo','g:Artefactos'],
+      orderMobile: ['pomodoro','reloj','sonido','g:Trabajo','g:Artefactos','buscar','ambiente','cielo','relojes'], hidden: ['ventana','frase','noticias','trafico','g:Sitios','tormentas'] },
+    // «escena: rayos» cambia el fondo: el cielo se vuelve el mapa de rayos en vivo (Fulgor)
+    { id: 'paisaje', name: 'Paisaje', escena: 'rayos',
+      order: ['reloj','|','tormentas','sonido'], orderMobile: ['reloj','tormentas','sonido'],
+      hidden: ['relojes','cielo','buscar','ventana','frase','noticias','trafico','ambiente','pomodoro','g:Trabajo','g:Artefactos','g:Sitios'] }
   ],
   // Noticias. «local» se arma con la ciudad donde estés.
   feeds: [
@@ -912,11 +1044,11 @@ let S = null, serverOK = false, saveT = null, pending = false;
 
 function defaults(){
   const old = local.get('base.links.v1', null);   // migra la versión anterior
-  return { v: 2, layoutV: 2, links: old || CONFIG.links.slice(), groups: CONFIG.groups.slice(), zones: CONFIG.zones.slice(),
+  return { v: 2, layoutV: 3, pomo: null, links: old || CONFIG.links.slice(), groups: CONFIG.groups.slice(), zones: CONFIG.zones.slice(),
            modes: JSON.parse(JSON.stringify(CONFIG.modes)), active: 'completo', feeds: [], newsTab: 'mundo', sonidos: [], radios: CONFIG.radios.map(r => ({ ...r })), rev: 0 };
 }
 // columnas del tablero
-const DASH_COL = { reloj: 0, relojes: 0, cielo: 0, sonido: 2, ambiente: 2, buscar: 1, ventana: 1, frase: 1, noticias: 2, trafico: 2 };
+const DASH_COL = { reloj: 0, relojes: 0, cielo: 0, sonido: 2, ambiente: 2, buscar: 1, ventana: 1, frase: 1, noticias: 2, trafico: 2, pomodoro: 0, tormentas: 1 };
 const splitCols = order => { const out = [[]]; (order || []).forEach(id => id === '|' ? out.push([]) : out[out.length - 1].push(id)); return out.filter(c => c.length); };
 const joinCols = cols => cols.filter(c => c.length).flatMap((c, i) => i ? ['|', ...c] : c);
 function autoCols(flat){ const b = [[], [], [], []]; flat.forEach(id => { if (id !== '|') b[DASH_COL[id] ?? 3].push(id); }); return b.filter(c => c.length); }
@@ -941,6 +1073,19 @@ function normalize(s){
       if (m.id === 'calma') m.hidden = [...new Set([...m.hidden, 'noticias', 'trafico'])];
     });
     s.layoutV = 2;
+  }
+  if (s.layoutV < 3){                  // v1.8: ventanas pomodoro y tormentas; modos Productividad y Paisaje
+    s.modes.forEach(m => { ['pomodoro', 'tormentas'].forEach(id => { if (!m.order.includes(id)){ m.order.push(id); m.hidden = [...new Set([...(m.hidden || []), id])]; } }); });
+    const todos = ['reloj','relojes','cielo','buscar','ventana','frase','noticias','trafico','ambiente','sonido','pomodoro','tormentas', ...s.groups.map(g => 'g:' + g)];
+    CONFIG.modes.filter(m => m.id === 'productividad' || m.id === 'paisaje').forEach(base => {
+      if (s.modes.find(m => m.id === base.id)) return;
+      const m = JSON.parse(JSON.stringify(base)), vis = splitCols(m.order).flat();
+      m.order = m.order.filter(id => id === '|' || id.indexOf('g:') !== 0 || s.groups.includes(id.slice(2)));
+      m.orderMobile = m.orderMobile.filter(id => id.indexOf('g:') !== 0 || s.groups.includes(id.slice(2)));
+      m.hidden = todos.filter(id => !vis.includes(id));
+      s.modes.push(m);
+    });
+    s.layoutV = 3;
   }
   if (!s.modes.find(m => m.id === s.active)) s.active = s.modes[0].id;
   return s;
@@ -1225,7 +1370,7 @@ async function loadWeather(){
     $('seaTxt').textContent = maxR >= 30 ? `lluvia probable (${maxR}%)` : 'sin lluvia a la vista';
     $('spark').innerHTML = sparkline(W12.temp, W12.rain);
   }
-  if (window.SND) SND.refresh();
+  try{ SND.refresh(); }catch(e){}   // (antes «window.SND» nunca existía: el sonido no se enteraba del clima nuevo)
   $('mood').textContent = moods.length ? 'el fondo hoy: ' + moods.join(' · ') : '';
 }
 let W12 = { temp: [], rain: [] };
@@ -1246,6 +1391,7 @@ function locate(){
     place = { lat, lon, name: await reverseName(lat, lon) };
     local.set('hq.place', place);
     setPlaceName(); updateSky(); renderZones(); loadWeather();
+    try{ RAYOS.lugar(); }catch(e){}
     trafficLabel(); if ($('traffic').querySelector('iframe')) loadTraffic();
     renderNewsTabs(); if (S.newsTab === 'local') loadNews(true);
     $('locBtn').textContent = 'actualizar';
@@ -1477,6 +1623,9 @@ const SND = (() => {
                 mix: { drone: 1, pad: .8, air: .8, pluck: 0, harp: .5, bell: .55, chimes: .6, bamboo: .45, metal: 1, drum: .9, rain: .7, wind: .45, brown: 0, birds: 0, waves: .8, thunder: 1 } },
     endeles:  { name: 'Endeles',  desc: 'bosque', nivel: 1.55, chordBeats: 20,
                 mix: { drone: .45, pad: .45, air: 1, pluck: 0, harp: .3, bell: .15, chimes: 1, bamboo: 1, metal: .5, drum: 0, rain: 1, wind: 1, brown: .15, birds: 1, waves: 1, thunder: 1 } },
+    // Fulgor: bordón y lluvia que se abren con la actividad eléctrica real; cada rayo es una campana y su trueno llega según la distancia
+    fulgor:   { name: 'Fulgor', desc: 'tormentas en vivo', nivel: 1.35, chordBeats: 24,
+                mix: { drone: .9, pad: .4, air: .55, pluck: 0, harp: 0, bell: 0, chimes: .12, bamboo: 0, metal: .3, drum: 0, rain: 1, wind: .5, brown: .15, birds: 0, waves: .4, thunder: 0 } },
     radio:    { name: 'Radio', desc: 'en vivo', nivel: 1, chordBeats: 16, mix: {} }
   };
   const ESCALAS = { lidio: [0,2,4,6,7,9,11], jónico: [0,2,4,5,7,9,11], mixolidio: [0,2,4,5,7,9,10], dórico: [0,2,3,5,7,9,10], eólico: [0,2,3,5,7,8,10] };
@@ -1487,6 +1636,8 @@ const SND = (() => {
   let ctx = null, out, dry, verbIn, dlyIn, analyser, noiseBuf, softWave, cont = {}, playing = false, sched = null, endAt = 0;
   // buses fijos (capas continuas) y «lote» de voces programadas: al cambiar algo, el lote viejo se funde y entra uno nuevo
   let busDry, busVerb, busDly, lote = null, finProgramado = false;
+  let aviso = null, avisoVerb = null, avisoT = null, atenuado = false;   // campanas del pomodoro (salen aunque la música esté apagada)
+  let actRayos = 0, capasT = 0, tokens = 4, lastTok = 0, voces = 0;    // Fulgor
   // en el teléfono el sonido sale por un reproductor de audio normal: así el sistema lo trata como música y sigue con la pantalla bloqueada
   const movil = matchMedia('(pointer: coarse)').matches || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
   let sink = null, sinkOK = false;
@@ -1618,6 +1769,10 @@ const SND = (() => {
     const dlf = ctx.createBiquadFilter(); dlf.type = 'lowpass'; dlf.frequency.value = 2000;
     busDly = ctx.createGain(); busDly.gain.value = .8; busDly.connect(dly); dly.connect(dlf); dlf.connect(fb); fb.connect(dly); dlf.connect(busVerb); dlf.connect(busDry);
     nuevoLote();
+    // aviso (pomodoro): va directo a la salida, con su propia sala corta, para sonar aunque la música esté en silencio
+    aviso = ctx.createGain(); aviso.gain.value = .9; aviso.connect(ctx.destination);
+    const avc = ctx.createConvolver(); avc.buffer = impulso(3.2);
+    avisoVerb = ctx.createGain(); avisoVerb.gain.value = .45; avisoVerb.connect(avc); avc.connect(aviso);
     noiseBuf = ruido(6);
     // forma de onda suave (pocos armónicos, como flauta u órgano de madera) para bordón y pads
     softWave = ctx.createPeriodicWave(new Float32Array(7), new Float32Array([0, 1, .32, .14, .06, .03, .012]));
@@ -1792,13 +1947,14 @@ const SND = (() => {
     d.o2.frequency.setTargetAtTime(mtof(M.raiz - 5), t, 2.7);
     d.o3.frequency.setTargetAtTime(mtof(M.raiz), t, 2.7);
     d.o3.detune.setTargetAtTime(M.bruma * 14, t, 3);
-    d.df.frequency.setTargetAtTime(240 + M.brillo * 520, t, 4);
-    d.g.gain.setTargetAtTime(.22 * mix('drone'), t, 3);
+    const fu = modo === 'fulgor' ? actRayos : -1;
+    d.df.frequency.setTargetAtTime(240 + M.brillo * 520 + (fu > 0 ? fu * 900 : 0), t, 4);
+    d.g.gain.setTargetAtTime(.22 * mix('drone') * (fu >= 0 ? .55 + .45 * fu : 1), t, 3);
     cont.air1.fl.frequency.setTargetAtTime(mtof(M.raiz + 12), t, 3);
     cont.air2.fl.frequency.setTargetAtTime(mtof(M.raiz + 19), t, 3);
     cont.air1.g.gain.setTargetAtTime((.16 + M.viento * .18) * mix('air'), t, 3);
     cont.air2.g.gain.setTargetAtTime((.1 + M.viento * .14) * mix('air'), t, 3);
-    cont.rain.g.gain.setTargetAtTime((M.lluvia * .32 + (M.tormenta ? .08 : 0)) * mix('rain'), t, 3);
+    cont.rain.g.gain.setTargetAtTime((M.lluvia * .32 + (M.tormenta ? .08 : 0) + (fu > 0 ? fu * .22 : 0)) * mix('rain'), t, 3);
     cont.wind.g.gain.setTargetAtTime((M.viento * .22 + (modo === 'endeles' ? .05 : 0)) * mix('wind'), t, 3);
     cont.wind.fl.frequency.setTargetAtTime(380 + M.viento * 700, t, 4);
     cont.brown.g.gain.setTargetAtTime(.11 * mix('brown'), t, 3);
@@ -1841,7 +1997,7 @@ const SND = (() => {
     while (mix('bamboo') && nextBamboo < ahead){ racimoBambu(nextBamboo); nextBamboo += modo === 'endeles' ? cada(7, 18) : modo === 'caustika' ? cada(14, 30) : cada(30, 60); }
     while (mix('metal') && nextMetal < ahead){ metalLejano(nextMetal); nextMetal += modo === 'caustika' ? 14 + R() * 20 : 30 + R() * 35; }
     while (mix('birds') && cont.dia && M.lluvia < .3 && nextBird < ahead){ bird(nextBird); nextBird += 3 + R() * 10; }
-    while (M.tormenta && nextThunder < ahead){ thunder(nextThunder); nextThunder += 14 + R() * 30; }
+    while (M.tormenta && mix('thunder') && nextThunder < ahead){ thunder(nextThunder); nextThunder += 14 + R() * 30; }
     // fin de sesión con la pantalla bloqueada: se deja programado en el reloj de audio
     if (endAt && !finProgramado){
       const tEnd = now + (endAt - Date.now()) / 1000;
@@ -1914,9 +2070,77 @@ const SND = (() => {
   }
   function setVol(v){ vol = clamp(v, 0, 1); local.set('hq.sonido.vol', vol); if (playing) out.gain.setTargetAtTime(nivel(), T(), .3); au.volume = vol; }
   function setEspacio(v){ espacio = clamp(v, 0, 1); local.set('hq.sonido.espacio', espacio); if (ctx) aplicarEspacio(T()); }
-  function nivel(){ return vol * .9 * MODOS[modo].nivel; }
+  function nivel(){ return vol * .9 * MODOS[modo].nivel * (atenuado ? .3 : 1); }
   function setMin(m){ minutos = m; local.set('hq.sonido.min', m); endAt = playing && m ? Date.now() + m * 6e4 : 0; pintar(); }
   canal && (canal.onmessage = e => { if (e.data?.t === 'play' && e.data.de !== yo && (playing || radioOn)){ stop(); toast('El sonido sigue en otra pestaña'); } });
+
+  /* ---------- Fulgor: cada rayo real es una campana y un trueno ----------
+     f = { km: distancia a ti, rumbo: grados desde el norte, dlat: grados al norte de ti, en/ar: energía y área (0–1) } */
+  function rayo(f){
+    if (!playing || modo !== 'fulgor' || !M || ligero()) return;
+    const pn = performance.now(); tokens = Math.min(4, tokens + (pn - lastTok) / 1000 * 4); lastTok = pn;
+    const near = clamp(1 - Math.log10(1 + f.km / 40) / Math.log10(1 + 3000 / 40), 0, 1);   // 0 km = encima, 3000 km = horizonte
+    if (R() > .18 + .82 * near || tokens < 1 || voces > 24) return;                     // los lejanos suenan menos; hasta ~4 por segundo
+    tokens -= 1; voces++;
+    const t = T() + .05, p = panner(0), air = ctx.createBiquadFilter(), send = ctx.createGain();
+    if (p.pan) p.pan.value = clamp(Math.sin(f.rumbo * RAD) * .85, -1, 1);
+    air.type = 'lowpass'; air.frequency.value = 900 + 7000 * near * near;
+    air.connect(p); p.connect(dry); send.gain.value = .35 + .65 * (1 - near); p.connect(send); send.connect(verbIn);
+    // campana de tubo en la escala del cielo: al norte de ti suena agudo, al sur grave
+    const esc = ESCALAS[M.escala], i = Math.floor(clamp((f.dlat + 12) / 24, 0, .999) * 14);
+    const fr = mtof(M.raiz + 24 + esc[i % 7] + 12 * Math.floor(i / 7)), vel = .055 * (.3 + .7 * f.en) * (.22 + .78 * near), dec = 2.4 + 3.4 * f.en;
+    [[1, 1], [2.756, .45], [5.404, .2], [8.933, .08]].forEach(([r, g], k) => {
+      const o = ctx.createOscillator(), og = ctx.createGain();
+      o.frequency.value = fr * r; o.detune.value = (R() - .5) * 8; o.connect(og); og.connect(air);
+      og.gain.setValueAtTime(0, t); og.gain.linearRampToValueAtTime(vel * g, t + .004); og.gain.exponentialRampToValueAtTime(.0001, t + dec / (1 + k * .8));
+      vivo(o).start(t); o.stop(t + dec + .1);
+    });
+    // trueno: llega después según la distancia (tiempo comprimido), más apagado y lento si está lejos
+    const t0 = t + clamp(f.km / 150, .25, 6), len = 1.6 + f.ar * 4 + (1 - near) * 1.5;
+    const src = ctx.createBufferSource(), lp = ctx.createBiquadFilter(), g = ctx.createGain();
+    src.buffer = noiseBuf; src.playbackRate.value = .55 + R() * .35;
+    lp.type = 'lowpass'; lp.frequency.value = 90 + 600 * near * near; lp.Q.value = .9;
+    const peak = .55 * (.35 + .65 * f.ar) * (.08 + .92 * near), atk = .02 + (1 - near) * .5;
+    g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(peak, t0 + atk);
+    let tt = t0 + atk;
+    for (let k = 0; k < 2 + Math.floor(R() * 2); k++){ tt += .25 + R() * .7; g.gain.exponentialRampToValueAtTime(peak * (.25 + R() * .25), tt); g.gain.exponentialRampToValueAtTime(peak * (.5 + R() * .4), tt + .12); }
+    const fin = Math.max(tt + .5, t0 + len);
+    g.gain.exponentialRampToValueAtTime(.0001, fin);
+    src.connect(lp); lp.connect(g); g.connect(p);
+    vivo(src).start(t0, R() * 2); src.stop(fin + .1);
+    setTimeout(() => { voces--; try{ p.disconnect(); send.disconnect(); }catch(e){} }, (fin - T() + .6) * 1000);
+  }
+  // actividad eléctrica 0–1 (rayos por minuto en la vista): abre el bordón y la lluvia
+  function actividad(a){
+    actRayos = clamp(a, 0, 1);
+    if (playing && modo === 'fulgor' && M && Date.now() - capasT > 2000){ capasT = Date.now(); aplicarCapas(T()); }
+  }
+  // campanas del pomodoro: tres cuencos que suben al volver al trabajo y bajan al ir a descansar
+  async function campanas(sube){
+    try{
+      if (!ctx) init();
+      if (ctx.state !== 'running') await ctx.resume();
+      const m = M || mood(), esc = ESCALAS[m.escala], t = T() + .05;
+      const notas = [0, 2, 4].map(k => m.raiz + 36 + esc[k]); if (!sube) notas.reverse();
+      notas.forEach((n, i) => {
+        const f = mtof(n), t1 = t + i * .55;
+        [[1, 1], [2.756, .38], [5.404, .16]].forEach(([r, g], k) => {
+          const o = ctx.createOscillator(), og = ctx.createGain();
+          o.frequency.value = f * r; o.detune.value = (R() - .5) * 6; o.connect(og); og.connect(aviso); og.connect(avisoVerb);
+          og.gain.setValueAtTime(0, t1); og.gain.linearRampToValueAtTime(.085 * g, t1 + .006); og.gain.exponentialRampToValueAtTime(.0001, t1 + 5.5 / (1 + k * .7));
+          o.start(t1); o.stop(t1 + 5.7);
+        });
+      });
+      clearTimeout(avisoT);
+      avisoT = setTimeout(() => { if (!playing && !radioOn) ctx.suspend(); }, 9000);
+    }catch(e){}
+  }
+  // durante las pausas del pomodoro la música baja, no se apaga
+  function atenuar(v){
+    if (atenuado === !!v) return;
+    atenuado = !!v;
+    if (playing) out.gain.setTargetAtTime(nivel(), T(), 1.6);
+  }
 
   /* ---------- radio en internet (directorio abierto Radio Browser) ---------- */
   const au = new Audio(); au.preload = 'none';
@@ -2133,7 +2357,506 @@ const SND = (() => {
   $('sVol').oninput = e => setVol(+e.target.value);
   $('sEsp').oninput = e => { setEspacio(+e.target.value); pintarPresets(); };
   pintar();
-  return { toggle, play, stop, setModo, tirar, cielo, presets: pintarPresets, refresh(){ if (playing){ M = mood(); aplicarCapas(T()); } pintar(); }, get playing(){ return playing || radioOn; } };
+  return { toggle, play, stop, setModo, tirar, cielo, presets: pintarPresets, rayo, actividad, campanas, atenuar, get modo(){ return modo; }, refresh(){ if (playing){ M = mood(); aplicarCapas(T()); } pintar(); }, get playing(){ return playing || radioOn; } };
+})();
+
+/* ============================================================
+   POMODORO (modo Productividad)
+   Recorrido 25 · 5 · 25 · 5 · 25 · 5 · 25 · 15 (ajustable). El estado viaja con el resto de hq, así que la
+   computadora y el teléfono ven el mismo reloj. Se guarda la hora de término, no una cuenta regresiva:
+   recargar, cerrar la pestaña o bloquear el teléfono no pierde el tiempo.
+   ============================================================ */
+const POMO = (() => {
+  const FASES = ['f', 'p', 'f', 'p', 'f', 'p', 'f', 'l'];
+  const NOMBRE = { f: 'enfoque', p: 'pausa', l: 'pausa larga' };
+  const ANILLOS = [[30, 10], [51, 18], [71, 26], [90, 34]];          // [radio, puntos] del tapete: 88 puntos en cuatro vueltas
+  const TOTAL = ANILLOS.reduce((a, r) => a + r[1], 0);
+  const hoyStr = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+  const tituloBase = document.title;
+  let lleno = -1, wake = null;
+
+  function P(){
+    if (!S.pomo || typeof S.pomo !== 'object') S.pomo = {};
+    const p = S.pomo;
+    p.cfg = Object.assign({ f: 25, p: 5, l: 15, auto: true, mus: true, aviso: false }, p.cfg || {});
+    if (!(p.i >= 0 && p.i < 8)) p.i = 0;
+    if (!p.hoy || p.hoy.d !== hoyStr()) p.hoy = { d: hoyStr(), n: 0 };
+    if (typeof p.int !== 'string') p.int = '';
+    return p;
+  }
+  const dur = (p, i = p.i) => clamp(+p.cfg[FASES[i]] || 1, 1, 180) * 6e4;
+  const resta = p => p.run ? p.fin - Date.now() : (p.rest != null ? p.rest : dur(p));
+  const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return pad(Math.floor(s / 60)) + ':' + pad(s % 60); };
+  const visible = () => !mode().hidden.includes('pomodoro');
+
+  // la música acompaña el enfoque y baja en las pausas; solo arranca sola cuando tú tocas «empezar»
+  function musica(p, porToque){
+    if (!p.cfg.mus){ SND.atenuar(false); return; }
+    const foco = FASES[p.i] === 'f';
+    SND.atenuar(p.run && !foco);
+    if (porToque && p.run && foco && !SND.playing) SND.play();
+  }
+  function avisar(nueva){
+    const txt = nueva === 'f' ? 'De vuelta al enfoque' : nueva === 'l' ? 'Pausa larga: ronda completa' : 'Tiempo de pausa';
+    toast(txt);
+    if (P().cfg.aviso && document.hidden && 'Notification' in window && Notification.permission === 'granted'){
+      try{ new Notification('hq · ' + txt, { body: nueva === 'f' && P().int ? P().int : '', silent: true, tag: 'hq-pomodoro' }); }catch(e){}
+    }
+  }
+  // cierra la fase actual y pasa a la siguiente
+  function avanzar(p, sonar){
+    const era = FASES[p.i], fin = p.fin || Date.now();
+    if (era === 'f') p.hoy.n++;
+    p.i = (p.i + 1) % 8; p.rest = null;
+    if (sonar){ SND.campanas(FASES[p.i] === 'f'); avisar(FASES[p.i]); }
+    if (p.run && p.cfg.auto) p.fin = fin + dur(p);
+    else { p.run = false; p.fin = null; }
+    musica(p, false);
+  }
+  function tick(){
+    if (!S) return;
+    const p = P();
+    let cambio = false, k = 0;
+    while (p.run && Date.now() >= p.fin && k++ < 16){ avanzar(p, Date.now() - p.fin < 90000); cambio = true; }   // al volver, se pone al día en silencio
+    if (cambio) save();
+    pintar(p);
+  }
+
+  function tapete(){
+    let h = '', n = 0;
+    ANILLOS.forEach(([r, c]) => { for (let j = 0; j < c; j++){ const a = -Math.PI / 2 + j / c * Math.PI * 2; h += `<circle class="pd" data-n="${n++}" cx="${(Math.cos(a) * r).toFixed(1)}" cy="${(Math.sin(a) * r).toFixed(1)}" r="3.3"/>`; } });
+    $('pTapete').innerHTML = h;
+  }
+  function pintar(p){
+    p = p || P();
+    const f = FASES[p.i], ms = resta(p), prog = clamp(1 - ms / dur(p), 0, 1);
+    const n = Math.floor(prog * TOTAL + 1e-6), cur = p.run ? Math.min(n, TOTAL - 1) : -1;
+    const clave = n * 2 + (p.run ? 1 : 0) + f;
+    if (clave !== lleno){
+      lleno = clave;
+      $('pTapete').querySelectorAll('.pd').forEach((d, i) => { d.classList.toggle('on', i < n); d.classList.toggle('cur', i === cur); });
+    }
+    const box = $('pomo');
+    box.classList.toggle('run', !!p.run); box.classList.toggle('pausa', f !== 'f');
+    const nf = FASES.slice(0, p.i + 1).filter(x => x === 'f').length;
+    $('pFase').textContent = (f === 'f' ? `enfoque ${nf} de 4` : NOMBRE[f]) + (!p.run && p.rest != null ? ' · detenido' : '');
+    $('pTime').textContent = mmss(ms);
+    const go = $('pGo'); go.textContent = p.run ? 'pausar' : p.rest != null ? 'seguir' : 'empezar'; go.classList.toggle('on', !!p.run);
+    $('pBeads').innerHTML = FASES.map((x, i) => `<i class="${x}${i < p.i ? ' ok' : ''}${i === p.i ? ' cur' : ''}" title="${NOMBRE[x]}"></i>`).join('') + `<span>hoy: ${p.hoy.n} ${p.hoy.n === 1 ? 'enfoque' : 'enfoques'}</span>`;
+    const inp = $('pInt'); if (document.activeElement !== inp && inp.value !== p.int) inp.value = p.int;
+    $('pNota').innerHTML = p.run && f === 'f' && p.int ? `ahora: <b>${esc(p.int)}</b>` : f !== 'f' ? (f === 'l' ? 'ronda completa. sal a caminar, toma agua.' : 'respira, estira, mira lejos.') : '';
+    document.title = p.run ? `${mmss(ms)} · ${NOMBRE[f]} — ${tituloBase}` : tituloBase;
+    pantalla(p.run && f === 'f' && visible());
+  }
+  // que la pantalla no se apague durante el enfoque
+  async function pantalla(on){
+    try{
+      if (on && !wake && 'wakeLock' in navigator && !document.hidden){ wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); }
+      else if (!on && wake){ const w = wake; wake = null; w.release(); }
+    }catch(e){}
+  }
+
+  function empezarPausar(){
+    const p = P();
+    if (p.run){ p.rest = Math.max(1000, p.fin - Date.now()); p.run = false; p.fin = null; }
+    else {
+      p.fin = Date.now() + resta(p); p.run = true; p.rest = null;
+      if (p.cfg.aviso && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+    }
+    musica(p, true); save(); lleno = -1; pintar(p);
+  }
+  $('pGo').onclick = empezarPausar;
+  $('pReset').onclick = () => { const p = P(); p.rest = null; if (p.run) p.fin = Date.now() + dur(p); save(); lleno = -1; pintar(p); };
+  $('pSkip').onclick = () => {
+    const p = P(), corre = p.run;
+    p.i = (p.i + 1) % 8; p.rest = null;
+    if (corre) p.fin = Date.now() + dur(p);
+    musica(p, false); save(); lleno = -1; pintar(p);
+  };
+  let intT;
+  $('pInt').oninput = e => { clearTimeout(intT); intT = setTimeout(() => { P().int = e.target.value.slice(0, 120); save(); pintar(); }, 400); };
+  $('pInt').onkeydown = e => { if (e.key === 'Enter'){ e.target.blur(); if (!P().run) empezarPausar(); } };
+  const cfgIn = (id, k, max) => {
+    $(id).onchange = e => { const p = P(), v = clamp(Math.round(+e.target.value || p.cfg[k]), 1, max); e.target.value = v; p.cfg[k] = v; save(); lleno = -1; pintar(p); };
+  };
+  cfgIn('pcF', 'f', 120); cfgIn('pcP', 'p', 60); cfgIn('pcL', 'l', 90);
+  [['pcAuto', 'auto'], ['pcMus', 'mus'], ['pcAviso', 'aviso']].forEach(([id, k]) => {
+    $(id).onchange = e => {
+      const p = P(); p.cfg[k] = e.target.checked; save();
+      if (k === 'aviso' && e.target.checked && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+      if (k === 'mus') musica(p, false);
+    };
+  });
+  function cargar(){
+    if (!S) return;
+    const p = P();
+    $('pcF').value = p.cfg.f; $('pcP').value = p.cfg.p; $('pcL').value = p.cfg.l;
+    $('pcAuto').checked = p.cfg.auto; $('pcMus').checked = p.cfg.mus; $('pcAviso').checked = p.cfg.aviso;
+    lleno = -1; tick();
+  }
+  tapete();
+  setInterval(tick, 500);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden){ tick(); if (S) musica(P(), false); } });
+  return { cargar, empezarPausar, tick };
+})();
+
+/* ============================================================
+   PAISAJE: rayos en vivo (Fulgor) — datos GLM de los satélites GOES de NOAA
+   Cada ~20 s NOAA publica un archivo con todos los rayos que ve el satélite (con ~1 min de retraso).
+   hq lo lee en el navegador (h5wasm) y reproduce cada rayo en el momento en que cayó.
+   Primero intenta leer directo de NOAA; si el navegador no puede (CORS), usa api.php?glm como puente.
+   Solo trabaja en el modo Paisaje o cuando suena el generador Fulgor; si no, no gasta datos.
+   ============================================================ */
+const RAYOS = (() => {
+  const H5WASM_URL = 'https://cdn.jsdelivr.net/npm/h5wasm@0.10.3/dist/esm/hdf5_hl.js';
+  const BUCKETS = { este: 'noaa-goes19', oeste: 'noaa-goes18' };
+  const movil = matchMedia('(pointer: coarse)').matches;
+  const POLL = movil ? 60000 : 20000;                     // en el teléfono, menos consultas
+  const VIEWS = { mx: { lon: -102, lat: 23.5, span: 36 }, am: { lon: -80, lat: 8, span: 120 } };
+  const TONO = [190, 215, 255];
+  const cfg = Object.assign({ view: 'cerca', style: 'glow', mapop: .7, fuente: 'live' }, local.get('hq.rayos', {}));
+  const guardar = () => local.set('hq.rayos', cfg);
+  const mapC = $('rMap'), fxC = $('rFx'), mctx = mapC.getContext('2d'), fctx = fxC.getContext('2d');
+  let W = 0, H = 0, kx = 1;
+  const cam = { lon: -99, lat: 19, scale: 30 };
+  let enVista = false, corriendo = false, dibujando = false, coast = null, mapaPedido = false;
+
+  /* ---------- proyección ---------- */
+  const proj = (lon, lat) => [(lon - cam.lon) * cam.scale * kx + W / 2, -(lat - cam.lat) * cam.scale + H / 2];
+  const unproj = (x, y) => [(x - W / 2) / (cam.scale * kx) + cam.lon, -(y - H / 2) / cam.scale + cam.lat];
+  function encuadrar(){
+    const v = cfg.view === 'cerca' ? { lon: place.lon, lat: place.lat, span: 16 } : VIEWS[cfg.view] || VIEWS.mx;
+    cam.lon = v.lon; cam.lat = v.lat; kx = Math.cos(v.lat * RAD);
+    cam.scale = Math.min(W / (v.span * kx), H / (v.span * .62));
+  }
+  function medir(){
+    const DPR = Math.min(devicePixelRatio || 1, movil ? 1.5 : 2);
+    W = innerWidth; H = innerHeight;
+    for (const c of [mapC, fxC]){ c.width = Math.round(W * DPR); c.height = Math.round(H * DPR); }
+    mctx.setTransform(DPR, 0, 0, DPR, 0, 0); fctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    encuadrar(); limpiar(); dibujarMapa();
+  }
+
+  /* ---------- mapa: fronteras (Natural Earth, dominio público) ---------- */
+  async function cargarMapa(){
+    if (mapaPedido) return; mapaPedido = true;
+    try{ const j = await (await fetch('mapa-rayos.json')).json(); coast = j.l.map(a => { const k = j.k, o = []; for (let i = 0; i < a.length; i += 2) o.push([a[i] / k, a[i + 1] / k]); return o; }); dibujarMapa(); }
+    catch(e){ mapaPedido = false; }
+  }
+  function dibujarMapa(){
+    mctx.clearRect(0, 0, W, H);
+    if (!enVista) return;
+    mctx.globalAlpha = cfg.mapop;
+    if (coast && cfg.mapop > 0){
+      mctx.strokeStyle = 'rgba(210,210,210,.3)'; mctx.lineWidth = .8; mctx.beginPath();
+      for (const line of coast){ let prev = null; for (const [lon, lat] of line){ const [x, y] = proj(lon, lat); if (prev !== null && Math.abs(lon - prev) < 180) mctx.lineTo(x, y); else mctx.moveTo(x, y); prev = lon; } }
+      mctx.stroke();
+    }
+    // tú: un punto y el círculo de 300 km
+    const [x, y] = proj(place.lon, place.lat);
+    mctx.globalAlpha = Math.max(.35, cfg.mapop);
+    mctx.strokeStyle = 'rgba(210,210,210,.35)'; mctx.setLineDash([2, 4]); mctx.beginPath();
+    for (let a = 0; a <= 64; a++){ const t = a / 64 * Math.PI * 2, la = place.lat + Math.cos(t) * 300 / 111, lo = place.lon + Math.sin(t) * 300 / (111 * Math.cos(place.lat * RAD)); const [px, py] = proj(lo, la); a ? mctx.lineTo(px, py) : mctx.moveTo(px, py); }
+    mctx.stroke(); mctx.setLineDash([]);
+    mctx.fillStyle = '#ffffff'; mctx.beginPath(); mctx.arc(x, y, 2.5, 0, 6.283); mctx.fill();
+    mctx.globalAlpha = 1;
+  }
+
+  /* ---------- luz ---------- */
+  const sprite = (() => {
+    const s = 128, c = document.createElement('canvas'); c.width = c.height = s;
+    const g = c.getContext('2d'), grd = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2), [r, gg, b] = TONO;
+    grd.addColorStop(0, 'rgba(255,255,255,1)'); grd.addColorStop(.08, `rgba(${r},${gg},${b},.9)`); grd.addColorStop(.3, `rgba(${r},${gg},${b},.28)`); grd.addColorStop(1, `rgba(${r},${gg},${b},0)`);
+    g.fillStyle = grd; g.fillRect(0, 0, s, s); return c;
+  })();
+  function semilla(seed){ let s = seed >>> 0 || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
+  function trazo(seed){
+    const R = semilla(seed), pts = [[0, 0]];
+    let a = R() * Math.PI * 2, x = 0, y = 0; const n = 6 + Math.floor(R() * 8);
+    for (let i = 0; i < n; i++){ a += (R() - .5) * 1.2; const l = .15 + R() * .25; x += Math.cos(a) * l; y += Math.sin(a) * l; pts.push([x, y]); }
+    const ramas = [];
+    for (let k = 0, nb = Math.floor(R() * 3); k < nb; k++){
+      const de = pts[1 + Math.floor(R() * (pts.length - 2))]; let bx = de[0], by = de[1], ba = a + (R() - .5) * 2.4; const br = [[bx, by]];
+      for (let i = 0, m = 2 + Math.floor(R() * 4); i < m; i++){ ba += (R() - .5) * 1.2; const l = .08 + R() * .18; bx += Math.cos(ba) * l; by += Math.sin(ba) * l; br.push([bx, by]); }
+      ramas.push(br);
+    }
+    return { pts, ramas };
+  }
+
+  /* ---------- cola de rayos ---------- */
+  let pendientes = [], activos = [], finCola = 0, lotes = [];
+  const enVistaHits = [], cerca = [];                     // tiempos de rayos en la vista; rayos a menos de 600 km {t, km, lat, lon}
+  let horaRayo = null;
+  function norm01(arr){ let lo = Infinity, hi = -Infinity; for (const v of arr){ if (v < lo) lo = v; if (v > hi) hi = v; } const d = hi - lo || 1; return v => (v - lo) / d; }
+  function programar(flashes, inicio){
+    if (!flashes.length) return;
+    const now = performance.now();
+    let t0 = Math.max(now + 250, finCola);
+    if (t0 - now > 65000) t0 = now + 250;                 // si se acumula demasiado, saltar al presente
+    const le = norm01(flashes.map(f => Math.log10(Math.max(f.e, 1e-20)))), la = norm01(flashes.map(f => Math.log10(Math.max(f.area, 1))));
+    const items = flashes.map((f, i) => ({ lon: f.lon, lat: f.lat, at: t0 + f.t * 1000, dur: Math.max(120, f.dur * 1000),
+      en: le(Math.log10(Math.max(f.e, 1e-20))), ar: la(Math.log10(Math.max(f.area, 1))), seed: (i * 2654435761 + (inicio ? inicio.getTime() : now)) >>> 0 })).sort((a, b) => a.at - b.at);
+    pendientes = pendientes.concat(items);
+    finCola = t0 + 20000;
+    lotes.push({ at: t0, inicio }); if (lotes.length > 10) lotes.shift();
+  }
+  const rumbo = (la1, lo1, la2, lo2) => { const y = Math.sin((lo2 - lo1) * RAD) * Math.cos(la2 * RAD), x = Math.cos(la1 * RAD) * Math.sin(la2 * RAD) - Math.sin(la1 * RAD) * Math.cos(la2 * RAD) * Math.cos((lo2 - lo1) * RAD); return (Math.atan2(y, x) / RAD + 360) % 360; };
+  // cada rayo entra a escena: cuenta, suena y (si se ve) se dibuja
+  function despachar(now){
+    const [l, t] = unproj(0, 0), [r, b] = unproj(W, H);
+    while (pendientes.length && pendientes[0].at <= now){
+      const f = pendientes.shift();
+      if (now - f.at > 2500) continue;                   // atrasados (pestaña dormida): se descartan
+      const km = haversine(place.lat, place.lon, f.lat, f.lon);
+      if (f.lon >= l && f.lon <= r && f.lat >= b && f.lat <= t) enVistaHits.push(now);
+      if (km < 600) cerca.push({ t: Date.now(), km, lat: f.lat, lon: f.lon });
+      if (km < 3000) SND.rayo({ km, rumbo: rumbo(place.lat, place.lon, f.lat, f.lon), dlat: f.lat - place.lat, en: f.en, ar: f.ar });
+      if (dibujando) activos.push(f);
+    }
+  }
+
+  /* ---------- dibujo ---------- */
+  let fadeAcc = 0, last = performance.now();
+  function limpiar(){ fctx.globalCompositeOperation = 'source-over'; fctx.globalAlpha = 1; fctx.fillStyle = '#000'; fctx.fillRect(0, 0, W, H); }
+  function cuadro(now){
+    if (!dibujando) return;
+    requestAnimationFrame(cuadro);
+    const dt = Math.min(.1, (now - last) / 1000); last = now;
+    fadeAcc += dt;
+    const a = 1 - Math.pow(.5, fadeAcc / (.05 * Math.pow(400, .55)));
+    if (a >= .08){ fctx.globalCompositeOperation = 'source-over'; fctx.fillStyle = `rgba(0,0,0,${Math.min(1, a)})`; fctx.fillRect(0, 0, W, H); fadeAcc = 0; }
+    if (cfg.fuente === 'demo') demo(dt);
+    despachar(now);
+    fctx.globalCompositeOperation = 'lighter';
+    const zoomK = clamp(cam.scale / 30, .5, 1.3), cola = cfg.style === 'ring' ? 1600 : 0, [tr, tg, tb] = TONO, quedan = [];
+    for (const f of activos){
+      const age = now - f.at;
+      if (age > f.dur + cola) continue;
+      quedan.push(f);
+      const [x, y] = proj(f.lon, f.lat), Rr = (5 + f.ar * 26) * zoomK;
+      if (x < -Rr * 3 || y < -Rr * 3 || x > W + Rr * 3 || y > H + Rr * 3) continue;
+      const enDestello = age <= f.dur, flick = enDestello ? (.35 + .65 * (Math.random() < .55 ? 1 : Math.random() * .4)) : 0;
+      const bb = Math.min(1, (.3 + .7 * f.en) * flick * Math.max(.22, Math.min(1, Math.sqrt(140 / f.dur))));
+      if (cfg.style === 'glow'){
+        if (!enDestello) continue;
+        fctx.globalAlpha = bb; fctx.drawImage(sprite, x - Rr, y - Rr, Rr * 2, Rr * 2);
+        fctx.globalAlpha = Math.min(1, bb * 1.2); fctx.drawImage(sprite, x - Rr * .25, y - Rr * .25, Rr * .5, Rr * .5);
+      } else if (cfg.style === 'bolt'){
+        if (!enDestello) continue;
+        f.bolt = f.bolt || trazo(f.seed);
+        const L = Rr * 2.2;
+        fctx.globalAlpha = bb * .5; fctx.drawImage(sprite, x - Rr * .8, y - Rr * .8, Rr * 1.6, Rr * 1.6);
+        fctx.globalAlpha = 1; fctx.lineJoin = 'round';
+        for (const [w, al] of [[3.2, .25], [1.1, 1]]){
+          fctx.lineWidth = w; fctx.strokeStyle = `rgba(${tr},${tg},${tb},${bb * al})`; fctx.beginPath();
+          f.bolt.pts.forEach(([px, py], i) => i ? fctx.lineTo(x + px * L, y + py * L) : fctx.moveTo(x + px * L, y + py * L));
+          for (const br of f.bolt.ramas) br.forEach(([px, py], i) => i ? fctx.lineTo(x + px * L, y + py * L) : fctx.moveTo(x + px * L, y + py * L));
+          fctx.stroke();
+        }
+      } else {
+        if (enDestello){ fctx.globalAlpha = bb; fctx.drawImage(sprite, x - Rr * .4, y - Rr * .4, Rr * .8, Rr * .8); }
+        const p = Math.min(1, age / (f.dur + cola)), rr = Rr * .3 + p * Rr * 3;
+        fctx.globalAlpha = 1; fctx.strokeStyle = `rgba(${tr},${tg},${tb},${(1 - p) * (1 - p) * .55 * Math.min(1, .3 + .7 * f.en)})`;
+        fctx.lineWidth = 1; fctx.beginPath(); fctx.arc(x, y, rr, 0, Math.PI * 2); fctx.stroke();
+      }
+    }
+    activos = quedan;
+    fctx.globalAlpha = 1; fctx.globalCompositeOperation = 'source-over';
+  }
+
+  /* ---------- demo: celdas de tormenta simuladas ---------- */
+  let celdas = [];
+  function demo(dt){
+    const [l, t] = unproj(0, 0), [r, b] = unproj(W, H);
+    while (celdas.length < 7) celdas.push({ lon: l + Math.random() * (r - l), lat: b + Math.random() * (t - b), vx: (Math.random() - .3) * .03, vy: (Math.random() - .5) * .015,
+      life: 25 + Math.random() * 70, age: 0, rate: .4 + Math.random() * 5, sd: (r - l) * (.004 + Math.random() * .012) });
+    celdas = celdas.filter(c => (c.age += dt) < c.life);
+    const now = performance.now();
+    for (const c of celdas){
+      c.lon += c.vx * dt; c.lat += c.vy * dt;
+      let n = c.rate * Math.sin(Math.PI * c.age / c.life) * dt;
+      for (; n > 0; n -= 1) if (Math.random() < n){
+        const g = () => (Math.random() + Math.random() + Math.random() - 1.5) * 1.4;
+        pendientes.unshift({ lon: c.lon + g() * c.sd, lat: c.lat + g() * c.sd * .8, at: now, dur: 80 + Math.random() * 500, en: Math.pow(Math.random(), 1.8), ar: Math.pow(Math.random(), 1.5), seed: (Math.random() * 4294967296) >>> 0 });
+      }
+    }
+  }
+
+  /* ---------- datos en vivo (GLM-L2-LCFA) ---------- */
+  let h5 = null, via = null, pollT = null, vistos = new Set(), token = 0, estado = ['off', 'rayos en pausa'];
+  async function cargarH5(){
+    if (h5) return h5;
+    const mod = await import(H5WASM_URL), h5wasm = mod.default || mod.h5wasm, { FS } = await h5wasm.ready;
+    return (h5 = { h5wasm, FS });
+  }
+  const scal = v => (v && (Array.isArray(v) || ArrayBuffer.isView(v))) ? v[0] : v;
+  function attr(o, n){ try{ const a = o.attrs && o.attrs[n]; return a ? scal(a.value) : undefined; }catch(e){ return undefined; } }
+  function desempacar(f, name){
+    let ds; try{ ds = f.get(name); }catch(e){ return null; }
+    if (!ds) return null;
+    const raw = ds.value, n = raw.length, sf = attr(ds, 'scale_factor') ?? 1, ao = attr(ds, 'add_offset') ?? 0;
+    const uns = String(attr(ds, '_Unsigned') ?? '').toLowerCase() === 'true', fill = attr(ds, '_FillValue'), bits = (raw.BYTES_PER_ELEMENT || 4) * 8;
+    const out = new Float64Array(n);
+    for (let i = 0; i < n; i++){ let r = Number(raw[i]); if (fill !== undefined && r === Number(fill)){ out[i] = NaN; continue; } if (uns && r < 0) r += 2 ** bits; out[i] = r * sf + ao; }
+    return out;
+  }
+  function leerGLM(bytes){
+    const { h5wasm, FS } = h5, nombre = 'glm_' + Math.random().toString(36).slice(2) + '.nc';
+    FS.writeFile(nombre, bytes);
+    const f = new h5wasm.File(nombre, 'r');
+    try{
+      const lat = desempacar(f, 'flash_lat'), lon = desempacar(f, 'flash_lon');
+      if (!lat || !lon) return [];
+      const en = desempacar(f, 'flash_energy'), ar = desempacar(f, 'flash_area');
+      const t0 = desempacar(f, 'flash_time_offset_of_first_event'), t1 = desempacar(f, 'flash_time_offset_of_last_event');
+      let tmin = Infinity; if (t0) for (const t of t0) if (t < tmin) tmin = t;
+      const out = [];
+      for (let i = 0; i < lat.length; i++){
+        if (!isFinite(lat[i]) || !isFinite(lon[i])) continue;
+        const a = t0 && isFinite(t0[i]) ? t0[i] - tmin : Math.random() * 20, b = t1 && isFinite(t1[i]) ? t1[i] - tmin : a + .2;
+        out.push({ lat: lat[i], lon: lon[i], e: en && isFinite(en[i]) ? en[i] : 1e-14, area: ar && isFinite(ar[i]) ? ar[i] : 1, t: Math.min(20, a), dur: Math.max(.05, Math.min(2, b - a)) });
+      }
+      return out;
+    } finally { f.close(); try{ FS.unlink(nombre); }catch(e){} }
+  }
+  const p3 = n => String(n).padStart(3, '0');
+  function horaRuta(d){ const y = d.getUTCFullYear(), doy = Math.floor((Date.UTC(y, d.getUTCMonth(), d.getUTCDate()) - Date.UTC(y, 0, 1)) / 864e5) + 1; return `${y}/${p3(doy)}/${pad(d.getUTCHours())}`; }
+  function inicioDe(nombre){ const m = nombre.match(/_s(\d{4})(\d{3})(\d{2})(\d{2})(\d{2})(\d)/); return m ? new Date(Date.UTC(+m[1], 0, +m[2], +m[3], +m[4], +m[5], +m[6] * 100)) : null; }
+  const bucket = () => BUCKETS.este;
+  async function listar(h, como){
+    if (como === 'puente'){
+      const r = await fetch(`api.php?glm=lista&b=este&h=${h}`, { cache: 'no-store', credentials: 'same-origin' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const j = await r.json(); if (!Array.isArray(j)) throw new Error('respuesta'); return j;
+    }
+    const r = await fetch(`https://${bucket()}.s3.amazonaws.com/?list-type=2&prefix=${encodeURIComponent('GLM-L2-LCFA/' + h + '/')}`, { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const xml = new DOMParser().parseFromString(await r.text(), 'application/xml');
+    if (!xml.querySelector('ListBucketResult')) throw new Error('respuesta');
+    return [...xml.getElementsByTagName('Key')].map(k => k.textContent.split('/').pop()).filter(k => k.endsWith('.nc')).sort();
+  }
+  async function recientes(como){
+    const now = new Date();
+    let ks = await listar(horaRuta(now), como);
+    if (ks.length < 4) ks = (await listar(horaRuta(new Date(now - 3600e3)), como)).concat(ks);
+    return ks;
+  }
+  async function bajar(nombre, como){
+    const d = inicioDe(nombre);
+    const url = como === 'puente' ? `api.php?glm=archivo&b=este&f=${encodeURIComponent(nombre)}` : `https://${bucket()}.s3.amazonaws.com/GLM-L2-LCFA/${horaRuta(d)}/${nombre}`;
+    const r = await fetch(url, { credentials: 'same-origin' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    programar(leerGLM(new Uint8Array(await r.arrayBuffer())), d);
+  }
+  function marcar(k, txt){ estado = [k, txt]; pintar(); }
+  async function enVivo(){
+    const yo = ++token;
+    marcar('', 'conectando con NOAA…');
+    try{ await cargarH5(); }catch(e){ marcar('err', 'no cargó el lector de NOAA · demo'); cfg.fuente = 'demo'; return arrancarDemo(); }
+    if (!via){ for (const como of ['directo', 'puente']){ try{ await recientes(como); via = como; break; }catch(e){} } }
+    if (yo !== token) return;
+    if (!via){ marcar('err', 'sin acceso a NOAA · demo'); return arrancarDemo(true); }
+    marcar('on', 'en vivo');
+    const paso = async primero => {
+      if (yo !== token) return;
+      try{
+        const ks = await recientes(via);
+        let nuevos = ks.filter(k => !vistos.has(k));
+        if (primero) nuevos = nuevos.slice(-3);            // arranca con el último minuto
+        ks.forEach(k => { if (!nuevos.includes(k)) vistos.add(k); });
+        for (const k of nuevos){ if (yo !== token) return; vistos.add(k); await bajar(k, via); }
+        marcar('on', 'en vivo');
+      }catch(e){ marcar('err', 'reintentando…'); }
+    };
+    await paso(true);
+    clearInterval(pollT); pollT = setInterval(() => paso(false), POLL);
+  }
+  function arrancarDemo(porFalla){ clearInterval(pollT); pollT = null; if (!porFalla) marcar('on', 'demo · tormentas simuladas'); else pintar(); }
+
+  /* ---------- arranque y pausa: solo cuando hace falta ---------- */
+  const suenaFulgor = () => SND.playing && SND.modo === 'fulgor';
+  function revisar(){
+    const quiere = (enVista && !document.hidden) || suenaFulgor();
+    if (quiere && !corriendo){
+      corriendo = true; pendientes = []; activos = []; finCola = 0; lotes = []; vistos = new Set();
+      if (cfg.fuente === 'demo') arrancarDemo(); else enVivo();
+    } else if (!quiere && corriendo){
+      corriendo = false; token++; clearInterval(pollT); pollT = null; pendientes = []; activos = []; celdas = [];
+      marcar('off', 'rayos en pausa');
+    }
+    const dib = corriendo && enVista && !document.hidden;
+    if (dib && !dibujando){ dibujando = true; last = performance.now(); limpiar(); requestAnimationFrame(cuadro); }
+    else if (!dib) dibujando = false;
+  }
+  function vista(on){
+    if (on === enVista) return;
+    enVista = on;
+    if (on){ cargarMapa(); medir(); }
+    revisar(); pintar();
+  }
+
+  /* ---------- ventana «tormentas» ---------- */
+  const NOMDIR = ['norte', 'noreste', 'este', 'sureste', 'sur', 'suroeste', 'oeste', 'noroeste'];
+  const hacia = g => NOMDIR[Math.round(g / 45) % 8];
+  const fmtHora = d => d.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+  function pintar(){
+    const [k, txt] = estado;
+    $('rDot').className = 'dot' + (k === 'on' ? '' : k === 'err' ? ' err' : ' off');
+    $('rEstado').textContent = txt;
+    $('rVia').textContent = via && cfg.fuente !== 'demo' && corriendo ? (via === 'directo' ? 'NOAA directo' : 'vía tu servidor') : '';
+    const sel = (id, v) => $(id).querySelectorAll('button').forEach(b => { const o = b.dataset.v === v; b.classList.toggle('on', o); b.setAttribute('aria-pressed', o); });
+    sel('rVista', cfg.view); sel('rEstilo', cfg.style); sel('rFuente', cfg.fuente);
+    const s = $('rSnd'), on = suenaFulgor(); s.classList.toggle('on', on); s.textContent = on ? '♪ fulgor sonando' : '♪ fulgor';
+  }
+  // estadísticas, cada segundo
+  setInterval(() => {
+    const now = performance.now(), ahora = Date.now();
+    if (corriendo && !dibujando){ if (cfg.fuente === 'demo') demo(1); despachar(now); }   // sin dibujar (sonido de fondo) también se despacha
+    while (enVistaHits.length && now - enVistaHits[0] > 60000) enVistaHits.shift();
+    while (cerca.length && ahora - cerca[0].t > 15 * 6e4) cerca.shift();
+    if (!corriendo){ SND.actividad(0); return; }
+    const rate = enVistaHits.length;
+    SND.actividad(Math.sqrt(rate / 240));
+    if (!enVista) return;
+    $('rRate').textContent = rate.toLocaleString('es-MX');
+    $('rMeter').style.width = Math.min(100, Math.sqrt(rate) / Math.sqrt(600) * 100) + '%';
+    const c300 = cerca.filter(c => c.km <= 300 && ahora - c.t < 6e4).length;
+    $('rNear').innerHTML = c300 + '<small>/min</small>';
+    const rec = cerca.filter(c => ahora - c.t < 10 * 6e4);
+    if (rec.length){
+      const m = rec.reduce((a, c) => c.km < a.km ? c : a), min = Math.round((ahora - m.t) / 6e4);
+      $('rClosest').innerHTML = `<span>el más cercano:</span> ${Math.round(m.km)} km al ${hacia(rumbo(place.lat, place.lon, m.lat, m.lon))} · ${min < 1 ? 'hace menos de un minuto' : 'hace ' + min + ' min'}`;
+    } else $('rClosest').innerHTML = '<span>el más cercano:</span> nada a menos de 600 km en 10 min';
+    // hacia dónde va: centro de la actividad cercana, últimos 5 min contra los 5 anteriores
+    const a = cerca.filter(c => ahora - c.t < 5 * 6e4), b = cerca.filter(c => ahora - c.t >= 5 * 6e4 && ahora - c.t < 10 * 6e4);
+    if (a.length >= 12 && b.length >= 12){
+      const cen = l => [l.reduce((s, c) => s + c.lat, 0) / l.length, l.reduce((s, c) => s + c.lon, 0) / l.length];
+      const [la1, lo1] = cen(b), [la2, lo2] = cen(a), d = haversine(la1, lo1, la2, lo2);
+      const dist1 = haversine(place.lat, place.lon, la1, lo1), dist2 = haversine(place.lat, place.lon, la2, lo2);
+      $('rMove').innerHTML = d < 8 ? '<span>la actividad cerca:</span> casi quieta' : `<span>la actividad cerca:</span> va hacia el ${hacia(rumbo(la1, lo1, la2, lo2))} · ~${Math.round(d * 12)} km/h · ${dist2 < dist1 - 5 ? 'se acerca' : dist2 > dist1 + 5 ? 'se aleja' : 'a la misma distancia'}`;
+    } else $('rMove').innerHTML = `<span>la actividad cerca:</span> ${a.length ? 'poca, aún sin dirección clara' : 'sin tormentas cerca'}`;
+    let cur = null; for (const l of lotes) if (l.at <= now) cur = l;
+    if (cfg.fuente === 'demo') $('rHora').innerHTML = '<span>hora de los rayos:</span> demo · ' + fmtHora(new Date());
+    else if (cur && cur.inicio){ const t = new Date(cur.inicio.getTime() + Math.min(20000, now - cur.at)); $('rHora').innerHTML = `<span>hora de los rayos:</span> ${fmtHora(t)} · ${Math.round((ahora - t) / 1000)} s atrás`; }
+  }, 1000);
+  setInterval(() => { revisar(); pintar(); }, 1500);
+  document.addEventListener('visibilitychange', revisar);
+  addEventListener('resize', () => { if (enVista) medir(); });
+
+  /* controles */
+  const seg = (id, k, fn) => $(id).onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; cfg[k] = b.dataset.v; guardar(); fn && fn(); pintar(); };
+  seg('rVista', 'view', () => { encuadrar(); limpiar(); dibujarMapa(); celdas = []; });
+  seg('rEstilo', 'style', limpiar);
+  seg('rFuente', 'fuente', () => { if (!corriendo) return; token++; clearInterval(pollT); pendientes = []; activos = []; finCola = 0; lotes = []; celdas = []; if (cfg.fuente === 'demo') arrancarDemo(); else enVivo(); });
+  const op = $('rMapOp'); op.value = cfg.mapop; fillR(op);
+  op.oninput = () => { cfg.mapop = +op.value; fillR(op); guardar(); dibujarMapa(); };
+  $('rSnd').onclick = () => {
+    if (suenaFulgor()){ SND.stop(); }
+    else { SND.setModo('fulgor'); if (!SND.playing) SND.play(); }
+    setTimeout(() => { revisar(); pintar(); }, 50);
+  };
+  pintar();
+  return { vista, lugar(){ if (enVista){ encuadrar(); limpiar(); dibujarMapa(); } } };
 })();
 
 /* ---------- tráfico en vivo (mapa de Waze, se carga solo cuando lo pides) ---------- */
@@ -2245,7 +2968,12 @@ function applyLayout(){
   cont.innerHTML = '';
   cols.forEach(c => { const d = document.createElement('div'); d.className = 'col'; c.forEach(id => d.appendChild(byId[id])); cont.appendChild(d); });
   if (dash && editing){ const d = document.createElement('div'); d.className = 'col newcol'; d.textContent = 'arrastra aquí un bloque · columna nueva'; cont.appendChild(d); }
-  if (dash){
+  // escena «rayos» (Paisaje): el fondo es el mapa de Fulgor; las ventanas se abren a las orillas y el centro queda libre
+  const escena = m.escena === 'rayos';
+  document.body.classList.toggle('paisaje', escena);
+  try{ RAYOS.vista(escena); }catch(e){}
+  if (dash && escena) cont.style.gridTemplateColumns = [...cont.children].map(c => c.classList.contains('newcol') ? 'minmax(160px,240px)' : 'minmax(0,360px)').join(' ');
+  else if (dash){
     // el reloj y la ventana piden un poco más de ancho
     cont.style.gridTemplateColumns = [...cont.children].map(c => c.classList.contains('newcol') ? 'minmax(160px,.55fr)'
       : c.querySelector('.sec[data-id=ventana]:not(.off)') ? '1.3fr' : c.querySelector('.sec[data-id=reloj]:not(.off)') ? '1.12fr' : '1fr').join(' ');
@@ -2281,11 +3009,12 @@ addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(() => {
 function renderModes(){
   $('modes').innerHTML = S.modes.map((m, i) => `<button class="chip${m.id === S.active ? ' on' : ''}" data-mode="${esc(m.id)}" aria-pressed="${m.id === S.active}" title="Modo ${i + 1}">${esc(m.name)}${editing && S.modes.length > 1 ? `<span class="x" data-mdel="${esc(m.id)}" title="Borrar modo">×</span>` : ''}</button>`).join('');
 }
+function pie(){ $('foot').textContent = `${S.links.length} accesos · ${groupsOf().length} módulos · modo ${mode().name.toLowerCase()}`; }
 function renderAll(){
   renderGroups(); applyLayout(); renderModes(); renderZones();
-  $('foot').textContent = `${S.links.length} accesos · ${groupsOf().length} módulos · modo ${mode().name.toLowerCase()}`;
+  pie();
   renderNewsTabs();
-  if (window.SND) SND.presets();
+  try{ SND.presets(); POMO.cargar(); }catch(e){}
 }
 function currentCols(){ return [...$('secs').children].map(c => [...c.querySelectorAll(':scope > .sec')].map(s => s.dataset.id)).filter(c => c.length); }
 function saveOrder(){
@@ -2295,6 +3024,7 @@ function saveOrder(){
 }
 function addToModes(id, asColumn){
   S.modes.forEach(m => {
+    if (m.escena && !m.hidden.includes(id)) m.hidden.push(id);
     if (!m.order.includes(id)){
       if (asColumn && m.id === S.active && splitCols(m.order).length < 6) m.order.push('|', id); else m.order.push(id);
     }
@@ -2309,7 +3039,7 @@ $('modes').addEventListener('click', e => {
   const d = e.target.closest('[data-mdel]');
   if (d){ e.stopPropagation(); if (!confirm('¿Borrar este modo?')) return; S.modes = S.modes.filter(m => m.id !== d.dataset.mdel); if (S.active === d.dataset.mdel) S.active = S.modes[0].id; save(); renderAll(); return; }
   const b = e.target.closest('[data-mode]'); if (!b) return;
-  S.active = b.dataset.mode; save(); applyLayout(); renderModes(); toast('Modo ' + mode().name);
+  S.active = b.dataset.mode; save(); applyLayout(); renderModes(); pie(); toast('Modo ' + mode().name);
 });
 $('modBtn').onclick = () => {
   const n = cleanGroup(prompt('Nombre del nuevo módulo de enlaces (p. ej. «Producción», «Docencia», «Herramientas»)') || '');
@@ -2634,8 +3364,9 @@ document.addEventListener('keydown', e => {
   else if (e.key.toLowerCase() === 'h'){ e.preventDefault(); toggleUI(); }
   else if (e.key.toLowerCase() === 'm'){ e.preventDefault(); SND.toggle(); }
   else if (e.key.toLowerCase() === 'd'){ e.preventDefault(); SND.tirar(); }
+  else if (e.key.toLowerCase() === 'p' && !mode().hidden.includes('pomodoro')){ e.preventDefault(); POMO.empezarPausar(); }
   else if (e.key === 'Escape' && editing) setEditing(false);
-  else if (/^[1-9]$/.test(e.key) && S.modes[+e.key - 1]){ S.active = S.modes[+e.key - 1].id; save(); applyLayout(); renderModes(); toast('Modo ' + mode().name); }
+  else if (/^[1-9]$/.test(e.key) && S.modes[+e.key - 1]){ S.active = S.modes[+e.key - 1].id; save(); applyLayout(); renderModes(); pie(); toast('Modo ' + mode().name); }
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden){ refreshFromServer(); tickClock(); loadNews(); } });
 
@@ -2673,6 +3404,8 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden){ ref
     P = Array.from({ length: n }, (_, i) => ({ x: Math.random() * W, y: Math.random() * H, z: Math.random(), s: Math.random() * 6.28, i }));
   }
   function frame(now){
+    // en Paisaje el fondo es el mapa de rayos: el cielo descansa y revisa cada medio segundo
+    if (document.body.classList.contains('paisaje')){ last = now; if (!still && !document.hidden) setTimeout(() => requestAnimationFrame(frame), 500); return; }
     const dt = Math.min(.05, (now - last) / 1000); last = now; t += dt;
     for (const k of ['alt','cloud','rain','snow','fog','storm','wind','aqi','uv','moon']) cur[k] += ((amb[k] ?? 0) - cur[k]) * Math.min(1, dt * .6);
     const night = clamp((-cur.alt - 2) / 14, 0, 1), day = clamp(cur.alt / 20, 0, 1);

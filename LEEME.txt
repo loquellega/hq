@@ -1,4 +1,4 @@
-hq v1.7.0 · página de inicio personal
+hq v1.8.0 · página de inicio personal
 Alchemy of Meaning (Alquimia del Significado)
 © 2026 Héctor Cruz Juárez · GPL-3.0-or-later
 
@@ -46,6 +46,8 @@ artefactos). Eliges fila e ícono con un toque y guardas con Enter.
 ACTUALIZAR DESDE UNA VERSIÓN ANTERIOR
 - Sube y reemplaza app.php, api.php, index.php y lib.php. No borres datos/:
   ahí están tu contraseña y tus accesos.
+- Desde la v1.8.0 sube también mapa-rayos.json (el mapa del modo Paisaje).
+  Los modos Productividad y Paisaje aparecen solos; tus modos se conservan.
 
 TABLERO (escritorio)
 - En una pantalla horizontal (laptop, 1080p, 4K) todo se acomoda en columnas y se
@@ -62,13 +64,15 @@ MÓDULOS DE ENLACES
 
 SONIDO (música procedural)
 - Botón «♪ sonido» en la barra de arriba, el bloque Sonido o la tecla M.
-- Tres modos:
+- Cuatro modos (más la radio):
   · Enfoque  — para concentrarte: kalimba suave, pads de aire, bordón, ruido café,
                cuencos lejanos de vez en cuando.
   · Cáustika — atmósfera ritual: bordones, campanas, arpa, tambor grave, gongs y
                cuencos a lo lejos.
   · Endeles  — bosque: viento, lluvia, aves de día, campanas de viento y bambú
                que se mueven con el viento real, oleaje si hay mar cerca.
+  · Fulgor   — tormentas en vivo: bordón y lluvia que crecen con los rayos reales;
+               cada rayo cercano es una campana y su trueno (ver PAISAJE).
 - Los timbres no son de sintetizador: cuerdas por modelo físico (kalimba, arpa),
   campanas de viento con los parciales reales de un tubo metálico, golpes de bambú
   hueco, cuencos con su batido y soplo de aire afinado a la armonía.
@@ -103,6 +107,46 @@ SONIDO (música procedural)
   audio de páginas web. Si una sesión con temporizador termina con la pantalla
   bloqueada, las tres campanas y el fundido final suenan igual.
 
+PRODUCTIVIDAD (modo con pomodoro)
+- Junta el reloj, el pomodoro, el cielo, el ambiente (aire, UV, viento, próximas
+  12 horas), los relojes del mundo, el sonido, el buscador y tus accesos de trabajo.
+- Pomodoro: 25 · 5 · 25 · 5 · 25 · 5 · 25 · 15 minutos. El tiempo se teje como un
+  tapete de cuatro vueltas; las ocho cuentas de abajo muestran el recorrido.
+  empezar / pausar (o tecla P) · reiniciar vuelve al inicio de la fase · saltar pasa
+  a la siguiente.
+- «¿en qué voy a trabajar?»: tu intención; se te recuerda durante el enfoque.
+  Lleva la cuenta de los enfoques del día.
+- Campanas: tres cuencos que suben al volver al trabajo y bajan al ir a la pausa.
+  Suenan aunque la música esté apagada.
+- Ajustes del pomodoro: duración de cada fase, seguir solo a la siguiente fase,
+  música durante el enfoque (al empezar se enciende el sonido; en las pausas baja,
+  no se apaga) y aviso del sistema (notificación silenciosa si estás en otra pestaña).
+- El pomodoro se guarda en tu servidor: la computadora y el teléfono ven el mismo
+  reloj. Se guarda la hora de término, así que recargar o cerrar la pestaña no
+  pierde el tiempo. Mientras corre un enfoque, la pantalla no se apaga.
+- La pestaña muestra el tiempo que falta en su título.
+
+PAISAJE (rayos en vivo, de Fulgor)
+- El fondo se vuelve un mapa negro con los rayos que están cayendo, tomados de los
+  satélites GOES de NOAA (sensor GLM, dominio público). Llegan con un minuto de
+  retraso, más o menos: cada rayo se reproduce en el momento en que cayó.
+- Ventana «tormentas»: rayos por minuto en la vista, rayos a menos de 300 km de ti,
+  el más cercano (distancia, dirección y hace cuánto), hacia dónde se mueve la
+  actividad cercana (si se acerca o se aleja) y la hora de los rayos.
+- Vista: cerca (alrededor de tu ubicación) · México · América. Estilo: destello,
+  trazo (rayo ramificado) u onda. «mapa» baja las fronteras hasta dejar solo rayos.
+  «demo» simula tormentas, para mostrarlo sin conexión. H deja solo los rayos.
+- ♪ fulgor: el generador de sonido de las tormentas (también en el bloque Sonido).
+  Un bordón y una lluvia que se abren con la actividad; cada rayo cercano suena
+  como una campana de tubo en la escala del cielo (al norte de ti, agudo; al sur,
+  grave) y su trueno llega después según la distancia, más apagado si está lejos.
+- Cómo llegan los datos: el navegador intenta leer directo de NOAA; si no puede,
+  usa tu servidor como puente (api.php?glm). La ventana lo indica: «NOAA directo»
+  o «vía tu servidor». El puente solo acepta los archivos de rayos de GOES-19.
+- Datos: solo descarga mientras estás en Paisaje con la pestaña a la vista o
+  mientras suena Fulgor. Son unos archivos de 0.2–1 MB cada 20 s (cada 60 s en el
+  teléfono). El lector de esos archivos (h5wasm, unos MB) se baja la primera vez.
+
 NOTICIAS Y TRÁFICO
 - Pestañas: Mundo (Euronews en español), México (Google News, con La Jornada de
   respaldo) y tu ciudad (Google News del día, según tu ubicación).
@@ -112,24 +156,34 @@ NOTICIAS Y TRÁFICO
   pestaña nueva; marca «abrir siempre» si lo quieres de entrada.
 
 USO
-- Modos (arriba): Completo, Enfoque, Calma… cada uno con su orden y filas ocultas.
+- Modos (arriba): Completo, Enfoque, Calma, Productividad, Paisaje… cada uno con su
+  orden y filas ocultas.
   Teclas 1–9 para cambiar. «···» › Guardar el orden actual como modo nuevo.
 - ⠿ a la izquierda de cada fila: arrástrala a donde quieras (también encima del reloj).
 - «editar» (o tecla E): ocultar filas, renombrar filas, arrastrar accesos, quitar relojes.
 - Ícono propio de un acceso: un emoji o la URL de una imagen.
-- Atajos: / buscar · N nuevo acceso · E editar.
+- Atajos: / buscar · N nuevo acceso · E editar · M música · D dados · P pomodoro ·
+  H ocultar la interfaz.
 
 DATOS DEL FONDO
 - Open-Meteo (clima, aire y mar), CC BY 4.0 · calidad del aire: Copernicus CAMS.
 - Imágenes: NASA, Art Institute of Chicago (dominio público), Cleveland Museum of Art (CC0).
 - La marea solo aparece si estás a menos de 30 km del mar.
 - El sol, la luna y el año se calculan en la página, sin servicios externos.
+- Rayos: NOAA GOES GLM (dominio público), leídos con h5wasm. Fronteras: Natural
+  Earth vía world-atlas (dominio público).
 
 VERSIONES
 La versión que tienes subida se ve en el pie de hq, en el menú «···» y en la
 pantalla de contraseña. Cada .php la lleva en su primera línea de comentario.
-Al actualizar, sube SIEMPRE los cuatro .php juntos (app, api, index, lib).
+Al actualizar, sube SIEMPRE los cuatro .php juntos (app, api, index, lib) y mapa-rayos.json.
 
+v1.8.0 · 2026-12-10 · modo Productividad con pomodoro (tapete, intención, campanas,
+          música que baja en las pausas, sincronizado entre dispositivos) y modo
+          Paisaje con los rayos en vivo de Fulgor (ventana «tormentas», generador
+          de sonido Fulgor, puente a NOAA en api.php). Arreglo: el sonido no se
+          enteraba del clima nuevo hasta volver a tocarlo; el pie mostraba el modo
+          anterior. Sube también mapa-rayos.json.
 v1.7.0 · 2026-11-09 · estilo Alchemy of Meaning UI v1 (ventanas con barra de título,
          verde solo para lo vivo, Inter, radio 3 px, contraste alto opcional, «h»
          oculta la interfaz). Arreglo del sonido que se rompía: al ocultarse la

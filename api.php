@@ -1,12 +1,13 @@
 <?php
 /*
- * hq v1.7.0 (2026-11-09) · API mínima (solo con sesión)
+ * hq v1.8.0 (2026-12-10) · API mínima (solo con sesión)
  *   GET  api.php?estado   → accesos, relojes y modos guardados
  *   POST api.php?estado   → guarda el estado (JSON)
  *   GET  api.php?titulo64=… → título e ícono de una página (dirección en base64url)
  *   GET  api.php?rss64=…    → titulares de un RSS/Atom (caché de 10 minutos)
  *   GET  api.php?diag       → diagnóstico: PHP, extensiones y salida a internet
  *   (las direcciones viajan en base64 para que el filtro de seguridad del hosting no las bloquee)
+ *   GET  api.php?glm=lista|archivo → rayos GLM de NOAA (puente para el modo Paisaje)
  *   POST api.php?clave    → cambia la contraseña {actual, nueva}
  * Alchemy of Meaning (Alquimia del Significado) · © 2026 Héctor Cruz Juárez · GPL-3.0-or-later
  */
@@ -231,6 +232,52 @@ if (isset($_GET['diag'])) {
   salir(200, ['hq' => HQ_VERSION, 'php' => PHP_VERSION, 'curl' => function_exists('curl_init') ? (curl_version()['version'] . ' · ' . curl_version()['ssl_version']) : 'no',
     'allow_url_fopen' => (bool)filter_var(ini_get('allow_url_fopen'), FILTER_VALIDATE_BOOLEAN), 'simplexml' => function_exists('simplexml_load_string'),
     'mbstring' => function_exists('mb_substr'), 'datos_escribible' => is_writable(DIR_DATOS), 'pruebas' => $pruebas]);
+}
+
+/* Rayos (Fulgor): puente hacia los archivos GLM de NOAA, por si el navegador no puede leerlos directo (CORS).
+   Solo acepta listados de una hora y archivos GLM-L2-LCFA de GOES-19 (este) y GOES-18 (oeste); no es un proxy abierto.
+   GET api.php?glm=lista&b=este&h=2026/344/20   → nombres de archivo de esa hora (JSON)
+   GET api.php?glm=archivo&b=este&f=OR_GLM-…nc  → el archivo NetCDF tal cual */
+if (isset($_GET['glm'])) {
+  $buckets = ['este' => 'noaa-goes19', 'oeste' => 'noaa-goes18'];
+  $b = $buckets[$_GET['b'] ?? 'este'] ?? null;
+  if (!$b) salir(400, ['error' => 'satélite']);
+  $bajar = function ($url, $max) {
+    if (function_exists('curl_init')) {
+      $buf = ''; $c = curl_init($url);
+      curl_setopt_array($c, [CURLOPT_FOLLOWLOCATION => false, CURLOPT_TIMEOUT => 20, CURLOPT_CONNECTTIMEOUT => 6, CURLOPT_PROTOCOLS => CURLPROTO_HTTPS,
+        CURLOPT_WRITEFUNCTION => function ($ch, $d) use (&$buf, $max) { $buf .= $d; return strlen($buf) > $max ? 0 : strlen($d); }]);
+      curl_exec($c); $code = (int)curl_getinfo($c, CURLINFO_HTTP_CODE); curl_close($c);
+      return ($code === 200 && $buf !== '' && strlen($buf) <= $max) ? $buf : null;
+    }
+    if (!filter_var(ini_get('allow_url_fopen'), FILTER_VALIDATE_BOOLEAN)) return null;
+    $x = @file_get_contents($url, false, stream_context_create(['http' => ['timeout' => 20]]), 0, $max + 1);
+    return ($x !== false && $x !== '' && strlen($x) <= $max) ? $x : null;
+  };
+  if ($_GET['glm'] === 'lista') {
+    if (!preg_match('#^(\d{4})/(\d{3})/(\d{2})$#D', (string)($_GET['h'] ?? ''), $m)) salir(400, ['error' => 'hora']);
+    $cache = 'glm_' . $b . '_' . $m[1] . $m[2] . $m[3];
+    $c = leer_datos($cache);
+    if ($c && time() - ($c['t'] ?? 0) < 15) salir(200, $c['f']);
+    $xml = $bajar("https://$b.s3.amazonaws.com/?list-type=2&prefix=GLM-L2-LCFA/{$m[1]}/{$m[2]}/{$m[3]}/", 2000000);
+    if ($xml === null) salir(502, ['error' => 'NOAA no respondió']);
+    preg_match_all('#<Key>GLM-L2-LCFA/\d{4}/\d{3}/\d{2}/(OR_GLM-L2-LCFA_G1[89]_s\d{14}_e\d{14}_c\d{14}\.nc)</Key>#', $xml, $k);
+    $lista = array_values(array_unique($k[1])); sort($lista);
+    escribir_datos($cache, ['t' => time(), 'f' => $lista]);
+    // limpieza: los listados de horas pasadas ya no sirven
+    foreach (glob(DIR_DATOS . '/glm_*.php') ?: [] as $v) if (filemtime($v) < time() - 7200) @unlink($v);
+    salir(200, $lista);
+  }
+  if ($_GET['glm'] === 'archivo') {
+    $f = (string)($_GET['f'] ?? '');
+    if (!preg_match('#^OR_GLM-L2-LCFA_G1[89]_s(\d{4})(\d{3})(\d{2})\d{5}_e\d{14}_c\d{14}\.nc$#D', $f, $m)) salir(400, ['error' => 'archivo']);
+    $bin = $bajar("https://$b.s3.amazonaws.com/GLM-L2-LCFA/{$m[1]}/{$m[2]}/{$m[3]}/$f", 12000000);
+    if ($bin === null) salir(502, ['error' => 'NOAA no respondió']);
+    header('Content-Type: application/octet-stream');
+    header('Cache-Control: private, max-age=86400');      // los archivos de NOAA no cambian
+    echo $bin; exit;
+  }
+  salir(400, ['error' => 'uso: glm=lista o glm=archivo']);
 }
 
 if (isset($_GET['clave']) && $post) {

@@ -1,13 +1,13 @@
 <?php
 /*
- * hq v1.7.0 (2026-11-09) · núcleo de acceso y datos
+ * hq v1.8.0 (2026-12-10) · núcleo de acceso y datos
  * Parte de la colección Alchemy of Meaning (Alquimia del Significado).
  * © 2026 Héctor Cruz Juárez · GPL-3.0-or-later
  *
  * Los datos viven en datos/*.php: cada archivo empieza con un exit de PHP,
  * así que aunque el servidor no respete .htaccess, nadie puede leerlos por la web.
  */
-define('HQ_VERSION', '1.7.0');   // versión de hq: sube junto con los demás .php
+define('HQ_VERSION', '1.8.0');   // versión de hq: sube junto con los demás .php
 define('BASE', 1);
 define('DIR_DATOS', __DIR__ . '/datos');
 define('COOKIE', 'hq_sesion');
