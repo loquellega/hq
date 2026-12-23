@@ -1,4 +1,4 @@
-hq v1.8.0 · página de inicio personal
+hq v1.9.0 · página de inicio personal
 Alchemy of Meaning (Alquimia del Significado)
 © 2026 Héctor Cruz Juárez · GPL-3.0-or-later
 
@@ -64,7 +64,7 @@ MÓDULOS DE ENLACES
 
 SONIDO (música procedural)
 - Botón «♪ sonido» en la barra de arriba, el bloque Sonido o la tecla M.
-- Cuatro modos (más la radio):
+- Cinco modos (más la radio):
   · Enfoque  — para concentrarte: kalimba suave, pads de aire, bordón, ruido café,
                cuencos lejanos de vez en cuando.
   · Cáustika — atmósfera ritual: bordones, campanas, arpa, tambor grave, gongs y
@@ -73,6 +73,7 @@ SONIDO (música procedural)
                que se mueven con el viento real, oleaje si hay mar cerca.
   · Fulgor   — tormentas en vivo: bordón y lluvia que crecen con los rayos reales;
                cada rayo cercano es una campana y su trueno (ver PAISAJE).
+  · Natulyric — naturaleza observada: las especies de la zona que elijas (ver NATULYRIC).
 - Los timbres no son de sintetizador: cuerdas por modelo físico (kalimba, arpa),
   campanas de viento con los parciales reales de un tubo metálico, golpes de bambú
   hueco, cuencos con su batido y soplo de aire afinado a la armonía.
@@ -147,6 +148,32 @@ PAISAJE (rayos en vivo, de Fulgor)
   mientras suena Fulgor. Son unos archivos de 0.2–1 MB cada 20 s (cada 60 s en el
   teléfono). El lector de esos archivos (h5wasm, unos MB) se baja la primera vez.
 
+NATULYRIC (mundo sonoro naturalista, en el modo Calma)
+- Los habitantes son las especies que la gente ha observado en iNaturalist en la zona
+  elegida, en esta temporada (este mes, el anterior y el siguiente; si hay muy pocas,
+  usa todo el año y lo dice). Aves, ranas, sapos, grillos, chicharras, abejas, coyotes,
+  ardillas, cascabeles… Las especies sin voz (mariposas, lagartijas, ajolotes) no cantan,
+  pero cuentan. Las plantas observadas llenan el bordón.
+- Zona: aquí · 30 km (alrededor de tu ubicación), Xochimilco, Huasteca, Baja California
+  Sur, Loreto, Cuatro Ciénegas, o «buscar lugar» (cualquier lugar de iNaturalist: Sierra
+  Gorda, Calakmul…). Los lugares que busques quedan en la lista (hasta 6) y se sincronizan.
+- Cada especie tiene una voz SINTETIZADA según su tipo (ave canora con su propio motivo,
+  colibrí, paloma, cuervo/zanate, tecolote, rapaz, carpintero, perico, pato, garza,
+  gaviota, chachalaca, rana, sapo, grillo, chicharra, zumbido, coyote, ardilla, cascabel).
+  La misma especie siempre canta parecido. No son grabaciones ni imitan el canto real:
+  son voces inventadas que siguen el carácter de cada grupo.
+- Cada una canta cuando le toca: coro del amanecer, palomas por la mañana, chicharras con
+  calor al mediodía, ranas y grillos de noche y con lluvia, tecolotes de noche. Manda la
+  hora del sol y el clima DEL LUGAR elegido (si eliges Loreto, suena la hora y el clima
+  de Loreto). La armonía de fondo también toma ese clima.
+- La ventana: mapa de la zona (puntos = observaciones, blancos = habitantes, verde = quién
+  canta ahora), habitantes, cantos por minuto, hora y clima allá, y una bitácora. Cada
+  nombre abre la especie en iNaturalist.
+- ♪ natulyric enciende el sonido (también en el bloque Sonido). Funciona con los dados,
+  las sonoridades, el pomodoro y el teléfono bloqueado.
+- Datos: 3 consultas a iNaturalist por zona, guardadas un día en este navegador, y el
+  clima del lugar cada 15 minutos. El sonido no descarga nada.
+
 NOTICIAS Y TRÁFICO
 - Pestañas: Mundo (Euronews en español), México (Google News, con La Jornada de
   respaldo) y tu ciudad (Google News del día, según tu ubicación).
@@ -170,7 +197,8 @@ DATOS DEL FONDO
 - Imágenes: NASA, Art Institute of Chicago (dominio público), Cleveland Museum of Art (CC0).
 - La marea solo aparece si estás a menos de 30 km del mar.
 - El sol, la luna y el año se calculan en la página, sin servicios externos.
-- Rayos: NOAA GOES GLM (dominio público), leídos con h5wasm. Fronteras: Natural
+- Rayos: NOAA GOES GLM (dominio público), leídos con h5wasm.
+- Natulyric: observaciones de la comunidad de iNaturalist (inaturalist.org). Fronteras: Natural
   Earth vía world-atlas (dominio público).
 
 VERSIONES
@@ -178,6 +206,11 @@ La versión que tienes subida se ve en el pie de hq, en el menú «···» y en
 pantalla de contraseña. Cada .php la lleva en su primera línea de comentario.
 Al actualizar, sube SIEMPRE los cuatro .php juntos (app, api, index, lib) y mapa-rayos.json.
 
+v1.9.0 · 2026-12-23 · Natulyric: mundo sonoro naturalista con las especies observadas en
+          iNaturalist en la zona elegida (local 30 km, presets o búsqueda), voces
+          sintetizadas por tipo, actividad según la hora y el clima del lugar, mapa y
+          bitácora. Ventana en el modo Calma. Los modos de sonido se acomodan en dos
+          renglones en ventanas angostas.
 v1.8.0 · 2026-12-10 · modo Productividad con pomodoro (tapete, intención, campanas,
           música que baja en las pausas, sincronizado entre dispositivos) y modo
           Paisaje con los rayos en vivo de Fulgor (ventana «tormentas», generador

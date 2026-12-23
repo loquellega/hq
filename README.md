@@ -1,6 +1,6 @@
 # hq
 
-**v1.8.0** · Página de inicio personal y base de operaciones · Colección *Alchemy of Meaning (Alquimia del Significado)*
+**v1.9.0** · Página de inicio personal y base de operaciones · Colección *Alchemy of Meaning (Alquimia del Significado)*
 
 ![hq en una pantalla 1080p](docs/capturas/01-tablero-1080p.png)
 
@@ -18,7 +18,8 @@ hq es una página de inicio privada para el navegador y el teléfono. Reúne en 
 - **Cielo y ambiente en vivo.** Amanecer, ocaso, luna, calidad del aire, índice UV, viento y mareas. El fondo animado cambia con la hora real del sol, el clima y el aire.
 - **Ventana de imágenes.** Fotos de la NASA y obras de dominio público del Art Institute of Chicago y del Cleveland Museum of Art, elegidas según el cielo de ese momento.
 - **Noticias.** Euronews, México y tu ciudad, más cualquier RSS que agregues.
-- **Sonido.** Música procedural generada en el navegador (modos Enfoque, Cáustika, Endeles y Fulgor, que suena con las tormentas reales), con el mood tomado del clima, dados para cambiar la armonía, sonoridades guardadas y radio en internet.
+- **Natulyric.** Un mundo sonoro naturalista: los habitantes son las especies observadas en [iNaturalist](https://www.inaturalist.org) en la zona que elijas (30 km a tu alrededor, Xochimilco, la Huasteca, Baja California Sur, Loreto, Cuatro Ciénegas o cualquier lugar que busques), en esta temporada. Cada especie tiene una voz sintetizada según su tipo y canta cuando le toca por la hora del sol y el clima de ese lugar. Una ventana muestra el mapa, quién canta y una bitácora.
+- **Sonido.** Música procedural generada en el navegador (modos Enfoque, Cáustika, Endeles, Fulgor, que suena con las tormentas reales, y Natulyric), con el mood tomado del clima, dados para cambiar la armonía, sonoridades guardadas y radio en internet.
 - **Sincronización.** Accesos, módulos, modos y sonoridades se guardan en tu servidor y se ven igual en todos tus dispositivos.
 
 ### Instalación
@@ -42,6 +43,10 @@ Sigue el estilo **Alchemy of Meaning UI v1**: fondo negro, ventanas pequeñas co
 |---|---|
 | ![solo rayos](docs/capturas/10-paisaje-solo-rayos.png) | ![paisaje en el teléfono](docs/capturas/11-paisaje-telefono.png) |
 
+| Natulyric en Calma | Natulyric en Loreto | De noche |
+|---|---|---|
+| ![calma con natulyric](docs/capturas/12-calma-natulyric.png) | ![natulyric en loreto](docs/capturas/13-natulyric-loreto.png) | ![natulyric de noche](docs/capturas/14-natulyric-noche.png) |
+
 | Teléfono | Sonido | Radio |
 |---|---|---|
 | ![teléfono](docs/capturas/02-telefono.png) | ![sonido](docs/capturas/03-sonido.png) | ![radio](docs/capturas/06-radio.png) |
@@ -50,7 +55,7 @@ Sigue el estilo **Alchemy of Meaning UI v1**: fondo negro, ventanas pequeñas co
 |---|---|---|
 | ![editar](docs/capturas/04-editar.png) | ![agregar sitio](docs/capturas/05-agregar-sitio.png) | ![acceso](docs/capturas/00-acceso.png) |
 
-Las capturas usan datos de ejemplo: la imagen de la ventana es abstracta, los titulares son de prueba y los rayos de Paisaje son tormentas simuladas con el formato de los archivos de NOAA.
+Las capturas usan datos de ejemplo: la imagen de la ventana es abstracta, los titulares son de prueba los rayos de Paisaje son tormentas simuladas con el formato de los archivos de NOAA y las especies de Natulyric son una lista de prueba con nombres reales y conteos inventados.
 
 ## English
 
@@ -66,7 +71,8 @@ hq is a private start page for the browser and the phone. It brings together sho
 - **Live sky and environment.** Sunrise, sunset, moon, air quality, UV index, wind and tides. The animated background follows the real sun, weather and air.
 - **Image window.** NASA photos and public-domain works from the Art Institute of Chicago and the Cleveland Museum of Art, chosen to match the current sky.
 - **News.** Euronews, Mexico and your city, plus any RSS feed you add.
-- **Sound.** Procedural music generated in the browser (Enfoque, Cáustika, Endeles and Fulgor, which plays with real storms), with its mood taken from the weather, dice to re-roll the harmony, saved presets and internet radio.
+- **Natulyric.** A naturalist sound world: its inhabitants are the species observed on [iNaturalist](https://www.inaturalist.org) in the zone you choose (30 km around you, Xochimilco, the Huasteca, Baja California Sur, Loreto, Cuatro Ciénegas or any place you search), this season. Each species gets a synthesized voice by its kind and sings when the sun and weather of that place say so. A window shows the map, who is singing and a log.
+- **Sound.** Procedural music generated in the browser (Enfoque, Cáustika, Endeles, Fulgor, which plays with real storms, and Natulyric), with its mood taken from the weather, dice to re-roll the harmony, saved presets and internet radio.
 - **Sync.** Shortcuts, modules, modes and presets are stored on your server and shared across devices.
 
 ### Install
@@ -82,7 +88,7 @@ The full guide (in Spanish), with keyboard shortcuts and the changelog, is in [L
 
 It follows **Alchemy of Meaning UI v1**: black background, small windows with title bars, 1 px lines, Inter 12 px, and green only for what is live (playing, active, progress). Press `h` to hide the interface and leave only the sky; a high-contrast option is in the «···» menu.
 
-The screenshots use sample data: the window image is abstract, the headlines are placeholders and the Paisaje strikes are simulated storms in NOAA's file format.
+The screenshots use sample data: the window image is abstract, the headlines are placeholders the Paisaje strikes are simulated storms in NOAA's file format and the Natulyric species are a test list with real names and invented counts.
 
 ## Créditos · Credits
 
@@ -90,7 +96,7 @@ Diseño, investigación y desarrollo · Design, research and development: **Héc
 
 Colección *Alchemy of Meaning (Alquimia del Significado)*.
 
-Datos · Data: Open-Meteo (CC BY 4.0), Copernicus CAMS, NASA, Art Institute of Chicago, Cleveland Museum of Art (CC0), Euronews, Google News, Radio Browser, Waze, NOAA GOES GLM (dominio público · public domain).
+Datos · Data: Open-Meteo (CC BY 4.0), Copernicus CAMS, NASA, Art Institute of Chicago, Cleveland Museum of Art (CC0), Euronews, Google News, Radio Browser, Waze, NOAA GOES GLM (dominio público · public domain), iNaturalist (observaciones de su comunidad · community observations; en Natulyric los cantos son síntesis, no grabaciones · Natulyric voices are synthesized, not recordings).
 
 Rayos · Lightning: integración de [Fulgor](https://github.com/loquellega/fulgor); lector NetCDF [h5wasm](https://github.com/usnistgov/h5wasm); fronteras · borders: Natural Earth vía · via world-atlas (dominio público · public domain).
 

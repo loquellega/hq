@@ -1,6 +1,6 @@
 <?php
 /*
- * hq v1.8.0 (2026-12-10) · API mínima (solo con sesión)
+ * hq v1.9.0 (2026-12-23) · API mínima (solo con sesión)
  *   GET  api.php?estado   → accesos, relojes y modos guardados
  *   POST api.php?estado   → guarda el estado (JSON)
  *   GET  api.php?titulo64=… → título e ícono de una página (dirección en base64url)

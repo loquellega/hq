@@ -1,7 +1,7 @@
 <?php if (!defined('BASE')) { http_response_code(404); exit; } ?>
 <!doctype html>
 <!--
-  hq v1.8.0 (2026-12-10) · página de inicio personal
+  hq v1.9.0 (2026-12-23) · página de inicio personal
   Parte de la colección Alchemy of Meaning (Alquimia del Significado).
   © 2026 Héctor Cruz Juárez · https://hectorcruz.com.mx · GPL-3.0-or-later
   Datos de clima, aire y mar: Open-Meteo (CC BY 4.0) · calidad del aire: Copernicus CAMS.
@@ -10,6 +10,7 @@
   Sonido: síntesis procedural propia en Web Audio (modelos físicos de cuerda, tubos, bambú y cuencos), con modos inspirados en Cáustika, Endeles y Fulgor.
   Rayos (modo Paisaje, de Fulgor): Geostationary Lightning Mapper de los satélites GOES de NOAA (dominio público), leídos con h5wasm;
   fronteras de Natural Earth vía world-atlas (dominio público).
+  Natulyric: especies observadas en iNaturalist (inaturalist.org); los cantos son síntesis propia, no grabaciones.
 -->
 <html lang="es">
 <head>
@@ -582,6 +583,34 @@ body.paisaje{background:#000}
 .tormenta .tsnd.on{background:var(--a-accent-bg);border-color:var(--a-accent);color:var(--a-accent-ink)}
 .tormenta .tfoot{font-size:10.5px;color:var(--a-ink-dim);line-height:1.5}
 .tormenta .tfoot a{text-decoration:underline;text-underline-offset:2px;text-decoration-color:#555}
+
+/* ============ v1.9 · Natulyric ============ */
+.natu{padding:12px 14px;display:grid;gap:9px}
+.natu .ntop{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.natu .nsel{height:26px;padding:0 6px;border:1px solid var(--a-line-ctl);border-radius:var(--a-radius);background:#0d0d0d;color:var(--a-ink);font:400 var(--a-size)/1 var(--a-font);flex:1;min-width:130px}
+.natu .nsel:focus{outline:0;border-color:#555}
+.natu .nbus{display:grid;gap:6px}
+.natu .nres{display:flex;flex-wrap:wrap;gap:5px}
+.natu .nres .btn{height:24px;font-size:var(--a-size-sm)}
+.natu .nest{font-size:var(--a-size-sm);color:var(--a-ink-dim);display:flex;align-items:center;gap:6px;min-height:14px}
+.natu .nest .dot{width:6px;height:6px;border-radius:50%;background:var(--a-accent);display:inline-block}
+.natu .nmapa{width:100%;aspect-ratio:2/1;max-height:230px;display:block;border:1px solid var(--a-line);border-radius:var(--a-radius-sm);background:rgba(0,0,0,.35)}
+.natu .nlvl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.natu .nlvl>div{border:1px solid var(--a-line);border-radius:var(--a-radius-sm);padding:7px 8px;min-width:0}
+.natu .nlvl b{display:block;font-size:19px;font-weight:200;color:var(--a-ink-strong);line-height:1.15;margin-top:3px}
+.natu .nlvl small{display:block;font-size:10px;color:var(--a-ink-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.natu .nlog{list-style:none;margin:0;padding:0;display:grid;gap:3px;font-size:var(--a-size-sm);color:var(--a-ink-dim);min-height:60px}
+.natu .nlog li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.natu .nlog li:first-child{color:var(--a-ink)}
+.natu .nlog time{color:var(--a-ink-dim);margin-right:4px;font-variant-numeric:tabular-nums}
+.natu .nlog a{color:var(--a-ink-strong)}
+.natu .nlog i{color:var(--a-ink-dim)}
+.natu .vac{color:var(--a-ink-dim)}
+@container (max-width:380px){ .natu .nlvl{grid-template-columns:1fr 1fr} }
+/* seis modos de sonido: en ventanas angostas se acomodan en dos renglones en vez de cortarse */
+#sModes{flex-wrap:wrap}
+#sModes button{flex:1 0 auto}
+#sModes button+button{border-left:1px solid var(--a-line)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -677,6 +706,30 @@ body.paisaje{background:#000}
       </div>
     </section>
 
+    <section class="sec" data-id="natulyric" data-name="Natulyric">
+      <div class="body card natu" id="natu">
+        <div class="ntop">
+          <select class="nsel" id="nZona" aria-label="Zona de Natulyric"></select>
+          <button class="btn" id="nBuscar" title="Buscar un lugar en iNaturalist">buscar lugar</button>
+          <button class="btn tsnd" id="nSnd" title="Mundo sonoro de la zona (generador Natulyric)">♪ natulyric</button>
+        </div>
+        <div class="nbus" id="nBus" hidden>
+          <input class="pint" id="nQ" placeholder="un lugar: Sierra Gorda, Calakmul, Valle de Bravo…" autocomplete="off" aria-label="Buscar lugar">
+          <div class="nres" id="nRes"></div>
+        </div>
+        <div class="nest" id="nEstado"></div>
+        <canvas class="nmapa" id="nMapa" aria-label="Mapa de la zona: observaciones y habitantes que cantan"></canvas>
+        <div class="nlvl">
+          <div><span class="lbl">habitantes</span><b id="nEsp">—</b><small id="nEspS"></small></div>
+          <div><span class="lbl">cantos</span><b id="nCoro">—</b><small>por minuto, ahora</small></div>
+          <div><span class="lbl">hora allá</span><b id="nHora">—</b><small id="nHoraS"></small></div>
+          <div><span class="lbl">clima allá</span><b id="nClima">—</b><small id="nClimaS"></small></div>
+        </div>
+        <ol class="nlog" id="nLog" aria-live="off"></ol>
+        <div class="tfoot" id="nPie"></div>
+      </div>
+    </section>
+
     <section class="sec" data-id="ventana" data-name="Ventana">
       <div class="body card photo" id="photo" title="Clic para otra imagen">
         <img id="imgA" alt=""><img id="imgB" alt="">
@@ -704,7 +757,7 @@ body.paisaje{background:#000}
         </div>
         <canvas class="sviz" id="sViz"></canvas>
         <div class="sctl">
-          <div class="seg" id="sModes"><button data-m="enfoque">Enfoque</button><button data-m="caustika">Cáustika</button><button data-m="endeles">Endeles</button><button data-m="fulgor">Fulgor</button><button data-m="radio">Radio</button></div>
+          <div class="seg" id="sModes"><button data-m="enfoque">Enfoque</button><button data-m="caustika">Cáustika</button><button data-m="endeles">Endeles</button><button data-m="fulgor">Fulgor</button><button data-m="natulyric">Natulyric</button><button data-m="radio">Radio</button></div>
           <div class="seg" id="sTimer" title="Sesión"><button data-t="0">∞</button><button data-t="25">25′</button><button data-t="50">50′</button></div>
           <label class="srng" title="Volumen">vol<input type="range" class="a-range" id="sVol" min="0" max="1" step=".01" aria-label="Volumen"></label>
           <label class="srng" id="sEspL" title="Reverberación: qué tan grande se siente el espacio">espacio<input type="range" class="a-range" id="sEsp" min="0" max="1" step=".01" aria-label="Espacio"></label>
@@ -809,7 +862,7 @@ body.paisaje{background:#000}
 
   <footer>
     <span><span id="foot">—</span> · <span id="ver">hq v<?= HQ_VERSION ?></span> · Colección Alchemy of Meaning · Diseño, investigación y desarrollo: <a href="https://hectorcruz.com.mx" target="_blank" rel="noopener">Héctor Cruz Juárez</a></span>
-    <span>Atajos: <b>/</b> buscar · <b>N</b> sitio · <b>E</b> editar · <b>M</b> música · <b>D</b> dados · <b>P</b> pomodoro · <b>H</b> ocultar · <b>1–9</b> modos · Datos: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> · CAMS · NASA · Art Institute of Chicago · Cleveland Museum of Art · Euronews · Google News · Waze · NOAA GOES GLM</span>
+    <span>Atajos: <b>/</b> buscar · <b>N</b> sitio · <b>E</b> editar · <b>M</b> música · <b>D</b> dados · <b>P</b> pomodoro · <b>H</b> ocultar · <b>1–9</b> modos · Datos: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> · CAMS · NASA · Art Institute of Chicago · Cleveland Museum of Art · Euronews · Google News · Waze · NOAA GOES GLM · iNaturalist</span>
   </footer>
 </div>
 
@@ -953,20 +1006,20 @@ const CONFIG = {
   modes: [
     { id: 'completo', name: 'Completo',
       order: ['reloj','relojes','cielo','|','buscar','ventana','frase','|','sonido','ambiente','noticias','trafico','|','g:Trabajo','g:Artefactos','g:Sitios'],
-      orderMobile: ['reloj','buscar','g:Trabajo','g:Artefactos','sonido','relojes','noticias','ventana','frase','cielo','ambiente','g:Sitios','trafico'], hidden: ['pomodoro','tormentas'] },
+      orderMobile: ['reloj','buscar','g:Trabajo','g:Artefactos','sonido','relojes','noticias','ventana','frase','cielo','ambiente','g:Sitios','trafico'], hidden: ['pomodoro','tormentas','natulyric'] },
     { id: 'enfoque', name: 'Enfoque',
       order: ['reloj','relojes','sonido','|','buscar','g:Trabajo','g:Artefactos','|','g:Sitios','noticias','|','frase','cielo','ambiente','ventana','trafico'],
-      orderMobile: ['sonido','g:Trabajo','g:Artefactos','buscar','reloj','relojes','g:Sitios','noticias','frase','cielo','ambiente','ventana','trafico'], hidden: ['frase','cielo','ambiente','ventana','trafico','pomodoro','tormentas'] },
+      orderMobile: ['sonido','g:Trabajo','g:Artefactos','buscar','reloj','relojes','g:Sitios','noticias','frase','cielo','ambiente','ventana','trafico'], hidden: ['frase','cielo','ambiente','ventana','trafico','pomodoro','tormentas','natulyric'] },
     { id: 'calma', name: 'Calma',
-      order: ['reloj','cielo','frase','|','ventana','sonido','|','g:Artefactos','g:Trabajo','|','relojes','buscar','g:Sitios','ambiente','noticias','trafico'],
-      orderMobile: ['reloj','frase','sonido','ventana','g:Artefactos','g:Trabajo','cielo','relojes','buscar','g:Sitios','ambiente','noticias','trafico'], hidden: ['relojes','buscar','g:Sitios','ambiente','noticias','trafico','pomodoro','tormentas'] },
+      order: ['reloj','cielo','frase','|','ventana','sonido','|','natulyric','g:Artefactos','g:Trabajo','|','relojes','buscar','g:Sitios','ambiente','noticias','trafico'],
+      orderMobile: ['reloj','frase','sonido','natulyric','ventana','g:Artefactos','g:Trabajo','cielo','relojes','buscar','g:Sitios','ambiente','noticias','trafico'], hidden: ['relojes','buscar','g:Sitios','ambiente','noticias','trafico','pomodoro','tormentas'] },
     { id: 'productividad', name: 'Productividad',
       order: ['reloj','pomodoro','|','cielo','ambiente','relojes','|','sonido','buscar','g:Trabajo','g:Artefactos'],
-      orderMobile: ['pomodoro','reloj','sonido','g:Trabajo','g:Artefactos','buscar','ambiente','cielo','relojes'], hidden: ['ventana','frase','noticias','trafico','g:Sitios','tormentas'] },
+      orderMobile: ['pomodoro','reloj','sonido','g:Trabajo','g:Artefactos','buscar','ambiente','cielo','relojes'], hidden: ['ventana','frase','noticias','trafico','g:Sitios','tormentas','natulyric'] },
     // «escena: rayos» cambia el fondo: el cielo se vuelve el mapa de rayos en vivo (Fulgor)
     { id: 'paisaje', name: 'Paisaje', escena: 'rayos',
       order: ['reloj','|','tormentas','sonido'], orderMobile: ['reloj','tormentas','sonido'],
-      hidden: ['relojes','cielo','buscar','ventana','frase','noticias','trafico','ambiente','pomodoro','g:Trabajo','g:Artefactos','g:Sitios'] }
+      hidden: ['relojes','cielo','buscar','ventana','frase','noticias','trafico','ambiente','pomodoro','natulyric','g:Trabajo','g:Artefactos','g:Sitios'] }
   ],
   // Noticias. «local» se arma con la ciudad donde estés.
   feeds: [
@@ -1044,11 +1097,11 @@ let S = null, serverOK = false, saveT = null, pending = false;
 
 function defaults(){
   const old = local.get('base.links.v1', null);   // migra la versión anterior
-  return { v: 2, layoutV: 3, pomo: null, links: old || CONFIG.links.slice(), groups: CONFIG.groups.slice(), zones: CONFIG.zones.slice(),
+  return { v: 2, layoutV: 4, pomo: null, natu: null, links: old || CONFIG.links.slice(), groups: CONFIG.groups.slice(), zones: CONFIG.zones.slice(),
            modes: JSON.parse(JSON.stringify(CONFIG.modes)), active: 'completo', feeds: [], newsTab: 'mundo', sonidos: [], radios: CONFIG.radios.map(r => ({ ...r })), rev: 0 };
 }
 // columnas del tablero
-const DASH_COL = { reloj: 0, relojes: 0, cielo: 0, sonido: 2, ambiente: 2, buscar: 1, ventana: 1, frase: 1, noticias: 2, trafico: 2, pomodoro: 0, tormentas: 1 };
+const DASH_COL = { reloj: 0, relojes: 0, cielo: 0, sonido: 2, ambiente: 2, buscar: 1, ventana: 1, frase: 1, noticias: 2, trafico: 2, pomodoro: 0, tormentas: 1, natulyric: 2 };
 const splitCols = order => { const out = [[]]; (order || []).forEach(id => id === '|' ? out.push([]) : out[out.length - 1].push(id)); return out.filter(c => c.length); };
 const joinCols = cols => cols.filter(c => c.length).flatMap((c, i) => i ? ['|', ...c] : c);
 function autoCols(flat){ const b = [[], [], [], []]; flat.forEach(id => { if (id !== '|') b[DASH_COL[id] ?? 3].push(id); }); return b.filter(c => c.length); }
@@ -1076,7 +1129,7 @@ function normalize(s){
   }
   if (s.layoutV < 3){                  // v1.8: ventanas pomodoro y tormentas; modos Productividad y Paisaje
     s.modes.forEach(m => { ['pomodoro', 'tormentas'].forEach(id => { if (!m.order.includes(id)){ m.order.push(id); m.hidden = [...new Set([...(m.hidden || []), id])]; } }); });
-    const todos = ['reloj','relojes','cielo','buscar','ventana','frase','noticias','trafico','ambiente','sonido','pomodoro','tormentas', ...s.groups.map(g => 'g:' + g)];
+    const todos = ['reloj','relojes','cielo','buscar','ventana','frase','noticias','trafico','ambiente','sonido','pomodoro','tormentas','natulyric', ...s.groups.map(g => 'g:' + g)];
     CONFIG.modes.filter(m => m.id === 'productividad' || m.id === 'paisaje').forEach(base => {
       if (s.modes.find(m => m.id === base.id)) return;
       const m = JSON.parse(JSON.stringify(base)), vis = splitCols(m.order).flat();
@@ -1086,6 +1139,17 @@ function normalize(s){
       s.modes.push(m);
     });
     s.layoutV = 3;
+  }
+  if (s.layoutV < 4){                  // v1.9: ventana Natulyric; se ve en Calma, en los demás modos queda oculta
+    s.modes.forEach(m => {
+      if (m.order.includes('natulyric')) return;
+      if (m.id === 'calma'){
+        const i = m.order.indexOf('g:Artefactos'); i >= 0 ? m.order.splice(i, 0, 'natulyric') : m.order.push('natulyric');
+        if (m.orderMobile){ const j = m.orderMobile.indexOf('sonido'); m.orderMobile.splice(j >= 0 ? j + 1 : m.orderMobile.length, 0, 'natulyric'); }
+        m.hidden = (m.hidden || []).filter(x => x !== 'natulyric');
+      } else { m.order.push('natulyric'); m.hidden = [...new Set([...(m.hidden || []), 'natulyric'])]; }
+    });
+    s.layoutV = 4;
   }
   if (!s.modes.find(m => m.id === s.active)) s.active = s.modes[0].id;
   return s;
@@ -1626,6 +1690,9 @@ const SND = (() => {
     // Fulgor: bordón y lluvia que se abren con la actividad eléctrica real; cada rayo es una campana y su trueno llega según la distancia
     fulgor:   { name: 'Fulgor', desc: 'tormentas en vivo', nivel: 1.35, chordBeats: 24,
                 mix: { drone: .9, pad: .4, air: .55, pluck: 0, harp: 0, bell: 0, chimes: .12, bamboo: 0, metal: .3, drum: 0, rain: 1, wind: .5, brown: .15, birds: 0, waves: .4, thunder: 0 } },
+    // Natulyric: las especies observadas en iNaturalist en la zona elegida, cada una con su voz sintetizada
+    natulyric: { name: 'Natulyric', desc: 'naturaleza observada', nivel: 1.45, chordBeats: 28,
+                mix: { drone: .5, pad: .4, air: .6, pluck: 0, harp: 0, bell: 0, chimes: 0, bamboo: 0, metal: 0, drum: 0, rain: 1, wind: .7, brown: .18, birds: 0, waves: .7, thunder: .6, fauna: 1 } },
     radio:    { name: 'Radio', desc: 'en vivo', nivel: 1, chordBeats: 16, mix: {} }
   };
   const ESCALAS = { lidio: [0,2,4,6,7,9,11], jónico: [0,2,4,5,7,9,11], mixolidio: [0,2,4,5,7,9,10], dórico: [0,2,3,5,7,9,10], eólico: [0,2,3,5,7,8,10] };
@@ -1638,6 +1705,7 @@ const SND = (() => {
   let busDry, busVerb, busDly, lote = null, finProgramado = false;
   let aviso = null, avisoVerb = null, avisoT = null, atenuado = false;   // campanas del pomodoro (salen aunque la música esté apagada)
   let actRayos = 0, capasT = 0, tokens = 4, lastTok = 0, voces = 0;    // Fulgor
+  let mundoNat = null, nextNat = 0, alCantar = null;                    // Natulyric: habitantes de la zona y aviso a la bitácora
   // en el teléfono el sonido sale por un reproductor de audio normal: así el sistema lo trata como música y sigue con la pantalla bloqueada
   const movil = matchMedia('(pointer: coarse)').matches || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
   let sink = null, sinkOK = false;
@@ -1669,13 +1737,23 @@ const SND = (() => {
     let raiz = 45 + Math.round(clamp((temp - 4) / 28, 0, 1) * 5);         // La1 (frío) … Re2 (calor)
     let tk = 1;
     if (dado){ escala = [escala, ...VECINAS[escala]][dado.e % 3]; raiz = clamp(raiz + dado.shift, 41, 57); tk = dado.tk; }
-    return {
+    const m = {
       escala, raiz, noche, temp,
       brillo: clamp((alt + 12) / 50, 0, 1) * (1 - amb.cloud * .45) * (1 - amb.fog * .4),
       tempo: Math.round((54 + clamp(amb.wind / 35, 0, 1) * 18) * tk),
       lluvia: clamp(amb.rain, 0, 1), viento: clamp(amb.wind / 45, 0, 1), tormenta: amb.storm > .5,
       luna: amb.moon, bruma: clamp((amb.aqi - 50) / 150, 0, 1), marea: amb.tide
     };
+    // Natulyric: si la zona es otra (Loreto, la Huasteca…), su clima y su hora sustituyen a los de aquí
+    const c = modo === 'natulyric' && mundoNat && mundoNat.clima;
+    if (c){
+      m.noche = !c.dia; m.temp = c.temp; m.lluvia = clamp(c.lluvia, 0, 1); m.viento = clamp(c.viento / 45, 0, 1); m.tormenta = !!c.tormenta;
+      m.brillo = c.dia ? clamp(.35 + c.sol * .55, 0, 1) * (1 - c.nubes * .4) : .08;
+      m.marea = mundoNat.costa ? { level: .45 } : null;
+      if (!dado) m.escala = m.noche ? 'eólico' : m.lluvia > .2 ? 'dórico' : 'lidio';
+      m.raiz = clamp(45 + Math.round(clamp((c.temp - 4) / 28, 0, 1) * 5) + (dado ? dado.shift : 0), 41, 57);
+    }
+    return m;
   }
   function moodTxt(){
     if (!M) M = mood();
@@ -1744,7 +1822,7 @@ const SND = (() => {
     ['air1', 'air2', 'rain', 'wind', 'brown', 'waves'].forEach(k => { fijar(cont[k].g.gain); fijar(cont[k].fl.frequency); });
     aplicarCapas(T());
     const t = T(); nextBeat = t + .15; nextChord = nextBeat; paso = 0;
-    nextBell = t + 3; nextChime = t + 1.5; nextBamboo = t + 5; nextMetal = t + 8; nextBird = t + 3; nextThunder = t + 6;
+    nextBell = t + 3; nextChime = t + 1.5; nextBamboo = t + 5; nextMetal = t + 8; nextBird = t + 3; nextThunder = t + 6; nextNat = t + 1.2;
     tick();
   }
   function init(){
@@ -1949,7 +2027,8 @@ const SND = (() => {
     d.o3.detune.setTargetAtTime(M.bruma * 14, t, 3);
     const fu = modo === 'fulgor' ? actRayos : -1;
     d.df.frequency.setTargetAtTime(240 + M.brillo * 520 + (fu > 0 ? fu * 900 : 0), t, 4);
-    d.g.gain.setTargetAtTime(.22 * mix('drone') * (fu >= 0 ? .55 + .45 * fu : 1), t, 3);
+    const flora = modo === 'natulyric' && mundoNat ? .55 + .45 * mundoNat.flora : 1;   // más plantas observadas, bordón más lleno
+    d.g.gain.setTargetAtTime(.22 * mix('drone') * (fu >= 0 ? .55 + .45 * fu : 1) * flora, t, 3);
     cont.air1.fl.frequency.setTargetAtTime(mtof(M.raiz + 12), t, 3);
     cont.air2.fl.frequency.setTargetAtTime(mtof(M.raiz + 19), t, 3);
     cont.air1.g.gain.setTargetAtTime((.16 + M.viento * .18) * mix('air'), t, 3);
@@ -1959,10 +2038,153 @@ const SND = (() => {
     cont.wind.fl.frequency.setTargetAtTime(380 + M.viento * 700, t, 4);
     cont.brown.g.gain.setTargetAtTime(.11 * mix('brown'), t, 3);
     cont.waves.g.gain.setTargetAtTime((M.marea ? .06 + M.marea.level * .1 : 0) * mix('waves'), t, 3);
-    cont.dia = !M.noche && amb.alt > -2;
+    cont.dia = modo === 'natulyric' && mundoNat && mundoNat.clima ? mundoNat.clima.dia : !M.noche && amb.alt > -2;
   }
   // los racimos de campanas y bambú se mueven con el viento real
   const cada = (lo, hi) => (lo + R() * (hi - lo)) / (.45 + M.viento * 1.1);
+
+  /* ---------- Natulyric: voces sintetizadas de los habitantes ----------
+     Cada especie tiene un «tipo» (ave canora, paloma, rana, grillo…) y una semilla que fija su canto:
+     la misma especie siempre canta parecido, y cada vez con pequeñas variaciones. Todo es síntesis. */
+  const sem = seed => { let x = (seed >>> 0) || 1; return () => (x = (x * 1664525 + 1013904223) >>> 0) / 4294967296; };
+  // dónde está: paneo, distancia (volumen, brillo) y cuánta sala
+  function sitio(pos, fin){
+    const d = Math.min(1.3, Math.hypot(pos.x, pos.y)), g = ctx.createGain(), lp = ctx.createBiquadFilter(), p = panner(0), s = ctx.createGain();
+    g.gain.value = 1 / (1 + 1.7 * d); lp.type = 'lowpass'; lp.frequency.value = 15000 - 10000 * Math.min(1, d);
+    if (p.pan) p.pan.value = clamp(pos.x * .9, -1, 1);
+    g.connect(lp); lp.connect(p); p.connect(dry); s.gain.value = .22 + .6 * Math.min(1, d); p.connect(s); s.connect(verbIn);
+    setTimeout(() => { try{ g.disconnect(); lp.disconnect(); p.disconnect(); s.disconnect(); }catch(e){} }, (fin - T() + 1) * 1000);
+    return g;
+  }
+  const amp0 = () => .055 * mix('fauna');
+  // un oscilador que canta una lista de sílabas [inicio, duración, f0, f1, volumen]
+  function silabas(tipo, sil, t, destino, filtro){
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.type = tipo; g.gain.value = 0;
+    let fin = t;
+    for (const [a, d, f0, f1, v] of sil){
+      const s = t + a; o.frequency.setValueAtTime(f0, s); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), s + d);
+      g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(v, s + Math.min(.02, d * .25)); g.gain.linearRampToValueAtTime(0, s + d);
+      fin = Math.max(fin, s + d);
+    }
+    if (filtro){ o.connect(filtro); filtro.connect(g); } else o.connect(g);
+    g.connect(destino); vivo(o).start(t); o.stop(fin + .05);
+    return fin;
+  }
+  function bp(f, q){ const b = ctx.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; return b; }
+  // pulsos: el canto de ranas, grillos y sapos (una portadora que se enciende muchas veces)
+  function pulsos(f, n, cada, largo, v, t, destino, tipo){
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.type = tipo || 'sine'; o.frequency.value = f; g.gain.value = 0;
+    for (let i = 0; i < n; i++){ const s = t + i * cada; g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(v, s + largo * .3); g.gain.linearRampToValueAtTime(0, s + largo); }
+    o.connect(g); g.connect(destino); vivo(o).start(t); const fin = t + n * cada + largo; o.stop(fin + .05); return fin;
+  }
+  function ruidoBanda(f, q, t, dur, env, destino){
+    const s = ctx.createBufferSource(), b = bp(f, q), g = ctx.createGain(); s.buffer = noiseBuf; g.gain.value = 0;
+    env(g.gain, t); s.connect(b); b.connect(g); g.connect(destino); vivo(s).start(t, R() * 4); s.stop(t + dur + .05); return t + dur;
+  }
+  function voz(h, t){
+    const P = h.p, a = amp0() * h.vol, lejos = ligero();
+    let largo = 4;                                           // segundos aproximados (para limpiar los nodos)
+    const dest = sitio(h.pos, t + 14);
+    switch (h.tipo){
+      case 'canora': {                                       // ave canora: un motivo propio de la especie
+        const sil = [], k = .9 + R() * .2; let x = 0;
+        const n = P.n + Math.floor(R() * 3) - 1;
+        for (let i = 0; i < Math.max(2, n); i++){
+          const m = P.motivo[i % P.motivo.length];
+          sil.push([x, m[0], P.f * m[1] * k, P.f * m[2] * k, a * (.6 + .4 * R())]); x += m[0] + P.hueco * (.7 + R() * .6);
+        }
+        largo = silabas('sine', sil, t, dest) - t; break;
+      }
+      case 'colibri': { const sil = []; let x = 0; for (let i = 0, n = 3 + Math.floor(R() * 6); i < n; i++){ sil.push([x, .025, P.f, P.f * 1.15, a * .5]); x += .07 + R() * .25; } largo = silabas('sine', sil, t, dest) - t; break; }
+      case 'paloma': {                                       // arrullo grave con un temblor
+        const sil = P.motivo.map(([x, d, r]) => [x, d, P.f * r, P.f * r * .93, a * 1.3]);
+        const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1100;
+        largo = silabas('triangle', sil, t, dest, lp) - t; break;
+      }
+      case 'corvido': { const sil = []; let x = 0; for (let i = 0, n = 1 + Math.floor(R() * 4); i < n; i++){ const d = .14 + R() * .16; sil.push([x, d, P.f * 1.1, P.f * .8, a * .9]); x += d + .12 + R() * .2; } largo = silabas('sawtooth', sil, t, dest, bp(P.f * 1.7, 2.5)) - t; break; }
+      case 'tecolote': { const sil = P.motivo.map(([x, d, r]) => [x, d, P.f * r, P.f * r * .97, a * 1.4]); const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700; largo = silabas('sine', sil, t, dest, lp) - t; break; }
+      case 'rapaz': { largo = silabas('sawtooth', [[0, .7 + R() * .4, P.f, P.f * .6, a * .7]], t, dest, bp(P.f * .9, 3)) - t; break; }
+      case 'carpintero': {                                   // tamborileo en madera
+        const n = 10 + Math.floor(R() * 14), cada = 1 / P.f;
+        for (let i = 0; i < n; i++) ruidoBanda(1500 + P.f * 20, 3, t + i * cada, .03, (gn, s) => { gn.setValueAtTime(a * 1.6 * (1 - i / n * .6), s); gn.exponentialRampToValueAtTime(.0001, s + .03); }, dest);
+        largo = n * cada; break;
+      }
+      case 'perico': { const sil = []; let x = 0; for (let i = 0, n = 2 + Math.floor(R() * 5); i < n; i++){ const d = .08 + R() * .12, f = P.f * (.8 + R() * .5); sil.push([x, d, f, f * (R() < .5 ? 1.4 : .7), a * .8]); x += d + .05 + R() * .15; } largo = silabas('sawtooth', sil, t, dest, bp(P.f * 1.3, 1.5)) - t; break; }
+      case 'pato': { const sil = []; let x = 0; for (let i = 0, n = 2 + Math.floor(R() * 3); i < n; i++){ sil.push([x, .14, P.f, P.f * .85, a]); x += .22 + R() * .1; } largo = silabas('sawtooth', sil, t, dest, bp(950, 4)) - t; break; }
+      case 'garza': { largo = silabas('sawtooth', [[0, .35 + R() * .25, P.f, P.f * .8, a]], t, dest, bp(420, 2)) - t; break; }
+      case 'gaviota': { const sil = []; let x = 0; for (let i = 0, n = 2 + Math.floor(R() * 4); i < n; i++){ sil.push([x, .3, P.f * 1.25, P.f * .8, a * .7]); x += .38 + R() * .15; } largo = silabas('sawtooth', sil, t, dest, bp(P.f, 3)) - t; break; }
+      case 'chachalaca': { const sil = []; let x = 0; for (let i = 0, n = 6 + Math.floor(R() * 8); i < n; i++){ const f = P.f * [1, .85, 1.1][i % 3]; sil.push([x, .09, f, f * .9, a * .8]); x += .13; } largo = silabas('sawtooth', sil, t, dest, bp(P.f * 1.4, 2)) - t; break; }
+      case 'rana': {                                         // croar pulsado, a veces en coro de dos
+        largo = pulsos(P.f * (.97 + R() * .06), P.n, 1 / P.ritmo, .6 / P.ritmo, a * 1.1, t, dest, 'square') - t;
+        if (!lejos && R() < .4) pulsos(P.f * 1.04, P.n, 1 / P.ritmo, .6 / P.ritmo, a * .6, t + .3 + R() * .5, dest, 'square');
+        break;
+      }
+      case 'sapo': { largo = pulsos(P.f, Math.round(P.ritmo * (2 + R() * 4)), 1 / P.ritmo, .7 / P.ritmo, a * .8, t, dest, 'triangle') - t; break; }
+      case 'grillo': {                                       // chirridos en grupos, varias veces
+        let x = 0; const veces = lejos ? 4 : 5 + Math.floor(R() * 8);
+        for (let i = 0; i < veces; i++){ pulsos(P.f, P.n, 1 / 32, .022, a * .45, t + x, dest); x += P.cada * (.9 + R() * .2); }
+        largo = x; break;
+      }
+      case 'chicharra': { const d = 3 + R() * 5; largo = ruidoBanda(P.f, 5, t, d, (gn, s) => { gn.setValueAtTime(0, s); gn.linearRampToValueAtTime(a * 2.2, s + d * .6); gn.linearRampToValueAtTime(0, s + d); }, dest) - t; break; }
+      case 'zumbido': { const d = 1.5 + R() * 2; largo = silabas('sawtooth', [[0, d, P.f, P.f * (.9 + R() * .2), a * .35]], t, dest, (() => { const l = ctx.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = 900; return l; })()) - t; break; }
+      case 'coyote': {                                       // aullido que sube y baja, a veces con otro
+        const d = 1.6 + R() * 1.4, f = P.f * (.95 + R() * .1);
+        silabas('sine', [[0, d * .4, f * .7, f * 1.25, a * 1.1], [d * .4, d * .6, f * 1.25, f * .8, a * 1.1]], t, dest);
+        if (!lejos && R() < .5) silabas('sine', [[.5, .25, f * 1.3, f * 1.6, a * .5], [.85, .25, f * 1.4, f * 1.7, a * .5]], t, dest);
+        largo = d + 1; break;
+      }
+      case 'ardilla': { const sil = []; let x = 0; for (let i = 0, n = 6 + Math.floor(R() * 10); i < n; i++){ sil.push([x, .03, P.f, P.f * 1.2, a * .6]); x += .08; } largo = silabas('sine', sil, t, dest) - t; break; }
+      case 'cascabel': { const d = 1.5 + R() * 1.5; largo = ruidoBanda(6000, 1.5, t, d, (gn, s) => { for (let i = 0; i < d * 55; i++){ gn.setValueAtTime(a * 1.4, s + i / 55); gn.setValueAtTime(0, s + i / 55 + .009); } }, dest) - t; break; }
+    }
+    return largo;
+  }
+  // con qué ganas canta cada tipo a esta hora y con este clima del lugar (c = clima de la zona)
+  function ganas(tipo, c){
+    const h = c.hora, sr = c.sale, ss = c.pone, dia = h > sr - .3 && h < ss + .2;
+    const g = (x, m, s) => Math.exp(-((x - m) ** 2) / (2 * s * s));
+    const alba = g(h, sr + .8, 1.2), ocaso = g(h, ss - .3, .9), noche = dia ? 0 : 1;
+    const lluvia = c.lluvia, frio = c.temp < 10, calor = clamp((c.temp - 22) / 10, 0, 1);
+    let v;
+    switch (tipo){
+      case 'canora': v = (dia ? .5 : .02) + alba * 2.5 + ocaso * .8; v *= 1 - lluvia * .8; break;
+      case 'colibri': v = dia ? .5 + alba * .5 : 0; v *= 1 - lluvia * .9; break;
+      case 'paloma': v = dia ? .5 + alba * 1.2 : .01; break;
+      case 'corvido': v = (dia ? .6 : 0) + ocaso * 1.5 + alba; break;
+      case 'tecolote': v = noche * 1 + ocaso * .3; break;
+      case 'rapaz': v = dia ? .25 : 0; break;
+      case 'carpintero': v = dia ? .3 + alba : 0; break;
+      case 'perico': v = (dia ? .4 : 0) + alba * 1.5 + ocaso * 1.5; break;
+      case 'pato': case 'garza': case 'gaviota': v = (dia ? .5 : .08) + alba * .6; break;
+      case 'chachalaca': v = alba * 3 + ocaso * .8 + (dia ? .1 : 0); break;
+      case 'rana': v = (noche ? 1 : .04) * (1 + lluvia * 3) * (frio ? .25 : 1); break;
+      case 'sapo': v = (noche ? .5 : 0) * (1 + lluvia * 3) * (frio ? .2 : 1); break;
+      case 'grillo': v = (noche ? 1.2 : .1) * (frio ? .2 : 1) * (1 - lluvia * .5); break;
+      case 'chicharra': v = dia ? calor * 1.4 * g(h, 14, 3) : 0; break;
+      case 'zumbido': v = dia ? .15 + calor * .3 : 0; break;
+      case 'coyote': v = noche ? .12 + ocaso * .2 : 0; break;
+      case 'ardilla': v = dia ? .25 : 0; break;
+      case 'cascabel': v = dia ? .03 * (1 + calor) : 0; break;
+      default: v = 0;
+    }
+    return v * (1 - clamp(c.viento / 60, 0, .5));
+  }
+  const RITMO = { canora: 5.5, colibri: 2, paloma: 3, corvido: 2.5, tecolote: 2.2, rapaz: 1, carpintero: 1.5, perico: 2.2, pato: 1.8, garza: .8, gaviota: 1.8,
+                  chachalaca: 2, rana: 7, sapo: 2, grillo: 5, chicharra: 1.6, zumbido: 1, coyote: .35, ardilla: 1.2, cascabel: .25 };   // cantos por minuto, a gusto
+  function natuTick(now, ahead){
+    const w = mundoNat; if (!w.voces.length || !w.clima) return;
+    if (nextNat < now) nextNat = now + .3;
+    const pesos = w.voces.map(h => RITMO[h.tipo] * ganas(h.tipo, w.clima) * h.peso), total = pesos.reduce((a, b) => a + b, 0);
+    w.coro = total;                                          // cantos por minuto ahora (para la ventana)
+    const tope = ligero() ? 10 : 32, tasa = Math.min(total, tope);
+    if (tasa < .05){ nextNat = ahead + 5; return; }
+    let k = 0;
+    while (nextNat < ahead && k++ < 60){
+      let r = R() * total, i = 0; while ((r -= pesos[i]) > 0 && i < pesos.length - 1) i++;
+      const h = w.voces[i], t = nextNat;
+      if (!(ligero() && h.tipo === 'chicharra')){ voz(h, t); if (alCantar) alCantar(h, t - now); }
+      nextNat += Math.max(.35, -Math.log(1 - R()) * 60 / tasa);
+    }
+  }
 
   /* ---------- planificador ----------
      Con la página a la vista mira 0.6 s adelante. Oculta (otra pestaña, teléfono bloqueado) deja programados
@@ -1998,6 +2220,7 @@ const SND = (() => {
     while (mix('metal') && nextMetal < ahead){ metalLejano(nextMetal); nextMetal += modo === 'caustika' ? 14 + R() * 20 : 30 + R() * 35; }
     while (mix('birds') && cont.dia && M.lluvia < .3 && nextBird < ahead){ bird(nextBird); nextBird += 3 + R() * 10; }
     while (M.tormenta && mix('thunder') && nextThunder < ahead){ thunder(nextThunder); nextThunder += 14 + R() * 30; }
+    if (modo === 'natulyric' && mundoNat) natuTick(now, ahead);
     // fin de sesión con la pantalla bloqueada: se deja programado en el reloj de audio
     if (endAt && !finProgramado){
       const tEnd = now + (endAt - Date.now()) / 1000;
@@ -2024,7 +2247,7 @@ const SND = (() => {
     playing = true; M = mood(); finProgramado = false;
     const t = T();
     nextBeat = t + .15; nextChord = nextBeat; beat = 0;
-    nextBell = t + 4; nextBird = t + 4; nextThunder = t + 6; nextChime = t + 2.5; nextBamboo = t + 6; nextMetal = t + 9;
+    nextBell = t + 4; nextBird = t + 4; nextThunder = t + 6; nextChime = t + 2.5; nextBamboo = t + 6; nextMetal = t + 9; nextNat = t + 1.5;
     out.gain.cancelScheduledValues(t); out.gain.setValueAtTime(out.gain.value, t); out.gain.linearRampToValueAtTime(nivel(), t + 3.5);
     clearInterval(sched); sched = setInterval(tick, 200); tick();
     endAt = minutos ? Date.now() + minutos * 6e4 : 0;
@@ -2357,7 +2580,8 @@ const SND = (() => {
   $('sVol').oninput = e => setVol(+e.target.value);
   $('sEsp').oninput = e => { setEspacio(+e.target.value); pintarPresets(); };
   pintar();
-  return { toggle, play, stop, setModo, tirar, cielo, presets: pintarPresets, rayo, actividad, campanas, atenuar, get modo(){ return modo; }, refresh(){ if (playing){ M = mood(); aplicarCapas(T()); } pintar(); }, get playing(){ return playing || radioOn; } };
+  return { toggle, play, stop, setModo, tirar, cielo, presets: pintarPresets, rayo, actividad, campanas, atenuar, get modo(){ return modo; },
+    mundo(w){ mundoNat = w; if (playing && modo === 'natulyric'){ M = mood(); aplicarCapas(T()); } }, set alCantar(f){ alCantar = f; }, refresh(){ if (playing){ M = mood(); aplicarCapas(T()); } pintar(); }, get playing(){ return playing || radioOn; } };
 })();
 
 /* ============================================================
@@ -2857,6 +3081,299 @@ const RAYOS = (() => {
   };
   pintar();
   return { vista, lugar(){ if (enVista){ encuadrar(); limpiar(); dibujarMapa(); } } };
+})();
+
+/* ============================================================
+   NATULYRIC — mundo sonoro naturalista
+   Los habitantes son las especies que la gente ha observado en iNaturalist en la zona elegida, en esta
+   temporada (este mes, el anterior y el siguiente). Cada especie recibe una voz sintetizada según su tipo
+   (ave canora, paloma, tecolote, rana, grillo, chicharra, coyote…) y canta cuando le toca según la hora del
+   sol y el clima de ese lugar. Las plantas no cantan: llenan el bordón. Todo es síntesis: no se descarga audio.
+   Consultas: 3 por zona, guardadas un día en este navegador.
+   ============================================================ */
+const NATU = (() => {
+  const API = 'https://api.inaturalist.org/v1/';
+  const ZONAS = {
+    local:      { nombre: 'aquí · 30 km', r: 30 },
+    xochimilco: { nombre: 'Xochimilco', c: [19.262, -99.085], r: 7 },
+    huasteca:   { nombre: 'Huasteca', bbox: [22.8, -97.7, 20.6, -99.5] },
+    bcs:        { nombre: 'Baja California Sur', bbox: [28.0, -109.3, 22.8, -115.3], costa: true },
+    loreto:     { nombre: 'Loreto', c: [26.012, -111.348], r: 40, costa: true },
+    cienegas:   { nombre: 'Cuatro Ciénegas', c: [26.986, -102.067], r: 35 }
+  };
+  const GRUPOS = 'Aves,Amphibia,Insecta,Mammalia,Reptilia';
+  const sinAcento = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  // qué voz le toca a cada especie (por su nombre común en español y su nombre científico)
+  const REGLAS = {
+    Aves: [[/colibr|chupaflor|zumbador|trochil|amazilia|cynanthus|eugenes|selasphorus|calypte|archilochus|basilinna/, 'colibri'],
+           [/zopilote|aura |cathartes|coragyps/, null],
+           [/paloma|tortol|huilota|torcaz|columb|zenaida|patagioenas|streptopelia/, 'paloma'],
+           [/cuerv|zanate|chara|urraca|quiscalus|corvus|aphelocoma|calocitta|cyanocorax|psilorhinus/, 'corvido'],
+           [/buho|tecolot|lechuza|mochuelo|strix|bubo|megascops|glaucidium|tyto|athene|asio/, 'tecolote'],
+           [/halcon|gavilan|aguil|cernical|caracara|buteo|falco|accipiter|milano|elanus|parabuteo|rupornis/, 'rapaz'],
+           [/carpinter|melanerpes|picoides|dryobates|colaptes|campephilus|sphyrapicus|dryocopus/, 'carpintero'],
+           [/perico|loro|cotorra|guacamay|amazona|aratinga|psittac|eupsittula|myiopsitta/, 'perico'],
+           [/pato |^pato|anas |aythya|cerceta|ganso|pijije|spatula|mareca|dendrocygna|oxyura|bucephala|anser|branta/, 'pato'],
+           [/garza|garceta|ardea|egretta|nycticorax|butorides|pelican|cormoran|ibis|ciguena|phalacrocorax|nannopterum/, 'garza'],
+           [/gaviota|charran|larus|leucophaeus|sterna|thalasseus|playero|chorlo|ostrero|zarapito|calidris|charadrius|haematopus|numenius/, 'gaviota'],
+           [/chachalac|ortalis|codorniz|guajolot|colinus|callipepla|cyrtonyx|meleagris/, 'chachalaca'],
+           [/./, 'canora']],
+    Amphibia: [[/ajolote|salamandr|ambystoma|tlaconete|pseudoeurycea|bolitoglossa|chiropterotriton/, null], [/sapo|bufo|incilius|anaxyrus|rhinella|scaphiopus|spea /, 'sapo'], [/./, 'rana']],
+    Insecta: [[/chicharra|cigarra|cicad|quesada|diceroprocta|tibicen|neotibicen|magicicada|okanagana|cacama/, 'chicharra'],
+              [/grillo|gryll|esperanza|chapulin|saltamontes|tettigon|acheta|oecanthus|gryllus|katydid|neoconocephalus|scudderia/, 'grillo'],
+              [/abeja|abejorro|bombus|apis |xylocopa|avispa|jicote|mosca |moscardon|tabano/, 'zumbido']],
+    Mammalia: [[/coyote|canis|lobo|zorr|urocyon|vulpes/, 'coyote'], [/ardilla|sciurus|otospermophilus|ictidomys|tamias|ammospermophilus/, 'ardilla']],
+    Reptilia: [[/cascabel|crotalus|sistrurus/, 'cascabel']]
+  };
+  const TOPE = { canora: 9, colibri: 2, paloma: 3, corvido: 2, tecolote: 2, rapaz: 2, carpintero: 2, perico: 2, pato: 2, garza: 2, gaviota: 2, chachalaca: 1,
+                 rana: 3, sapo: 2, grillo: 3, chicharra: 2, zumbido: 2, coyote: 1, ardilla: 1, cascabel: 1 };
+  const NOMTIPO = { canora: 'canta', colibri: 'chista', paloma: 'arrulla', corvido: 'grazna', tecolote: 'ulula', rapaz: 'chilla', carpintero: 'tamborilea', perico: 'parlotea',
+                    pato: 'grazna', garza: 'croa', gaviota: 'llama', chachalaca: 'alborota', rana: 'croa', sapo: 'trina', grillo: 'chirría', chicharra: 'zumba',
+                    zumbido: 'zumba', coyote: 'aúlla', ardilla: 'chilla', cascabel: 'cascabelea' };
+  function tipoDe(t){
+    const reglas = REGLAS[t.iconic_taxon_name]; if (!reglas) return null;
+    const txt = ' ' + sinAcento((t.preferred_common_name || '') + ' ' + (t.name || '')) + ' ';
+    for (const [re, tipo] of reglas) if (re.test(txt)) return tipo;
+    return null;
+  }
+  // el canto propio de cada especie, fijo por su número de taxón
+  function perfil(tipo, id){
+    let x = (id * 2654435761) >>> 0 || 7; const r = () => (x = (x * 1664525 + 1013904223) >>> 0) / 4294967296;
+    switch (tipo){
+      case 'canora': {
+        if (r() < .25) return { f: 2600 + r() * 3200, n: 8 + Math.floor(r() * 9), hueco: .015 + r() * .03, motivo: [[.035 + r() * .03, 1, 1.15 + r() * .4]] };   // trino
+        const motivo = []; for (let i = 0, n = 1 + Math.floor(r() * 4); i < n; i++) motivo.push([.05 + r() * .22, .75 + r() * .6, .55 + r() * 1.1]);
+        return { f: 1900 + r() * 3800, n: 3 + Math.floor(r() * 6), hueco: .03 + r() * .12, motivo };
+      }
+      case 'paloma': case 'tecolote': {
+        const motivo = []; let t0 = 0;
+        for (let i = 0, n = 2 + Math.floor(r() * 4); i < n; i++){ const d = (tipo === 'paloma' ? .22 : .14) + r() * .35; motivo.push([t0, d, .94 + r() * .14]); t0 += d + .12 + r() * .45; }
+        return { f: tipo === 'paloma' ? 320 + r() * 300 : 270 + r() * 170, motivo };
+      }
+      case 'colibri': return { f: 5600 + r() * 2400 };
+      case 'corvido': return { f: 430 + r() * 520 };
+      case 'rapaz': return { f: 2100 + r() * 1300 };
+      case 'carpintero': return { f: 13 + r() * 13 };
+      case 'perico': return { f: 1400 + r() * 1500 };
+      case 'pato': return { f: 300 + r() * 220 };
+      case 'garza': return { f: 130 + r() * 130 };
+      case 'gaviota': return { f: 1100 + r() * 900 };
+      case 'chachalaca': return { f: 620 + r() * 420 };
+      case 'rana': return { f: 320 + r() * 2100, n: 4 + Math.floor(r() * 22), ritmo: 7 + r() * 42 };
+      case 'sapo': return { f: 900 + r() * 1700, ritmo: 24 + r() * 40 };
+      case 'grillo': return { f: 3400 + r() * 2600, n: 2 + Math.floor(r() * 4), cada: .32 + r() * .8 };
+      case 'chicharra': return { f: 3600 + r() * 4200 };
+      case 'zumbido': return { f: 160 + r() * 130 };
+      case 'coyote': return { f: 500 + r() * 220 };
+      case 'ardilla': return { f: 2400 + r() * 1600 };
+      default: return {};
+    }
+  }
+
+  /* ---------- zona y consultas ---------- */
+  function cfg(){ if (!S.natu || typeof S.natu !== 'object') S.natu = {}; S.natu.zona = S.natu.zona || 'local'; S.natu.lugares = Array.isArray(S.natu.lugares) ? S.natu.lugares : []; return S.natu; }
+  function zona(){
+    const c = cfg(), z = ZONAS[c.zona] || c.lugares.find(l => 'p' + l.id === c.zona) || ZONAS.local;
+    let geo;
+    if (z.bbox) geo = { lat: (z.bbox[0] + z.bbox[2]) / 2, lon: (z.bbox[1] + z.bbox[3]) / 2, hy: (z.bbox[0] - z.bbox[2]) / 2, hx: (z.bbox[1] - z.bbox[3]) / 2 };
+    else { const [la, lo] = z.c || [place.lat, place.lon]; geo = { lat: la, lon: lo, hy: z.r / 111, hx: z.r / (111 * Math.cos(la * RAD)) }; }
+    const q = z.id ? `place_id=${z.id}` : z.bbox ? `nelat=${z.bbox[0]}&nelng=${z.bbox[1]}&swlat=${z.bbox[2]}&swlng=${z.bbox[3]}` : `lat=${geo.lat.toFixed(4)}&lng=${geo.lon.toFixed(4)}&radius=${z.r}`;
+    const clave = z.id ? 'p' + z.id : c.zona === 'local' ? `local_${geo.lat.toFixed(2)}_${geo.lon.toFixed(2)}` : c.zona;
+    return { ...z, ...geo, q, clave, costa: !!z.costa, nombre: z.nombre };
+  }
+  const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  function temporada(){ const m = new Date().getMonth() + 1; return [m === 1 ? 12 : m - 1, m, m === 12 ? 1 : m + 1]; }
+  async function pedir(url){ const r = await fetch(API + url, { headers: { Accept: 'application/json' } }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }
+  async function consultar(z){
+    const ms = temporada(), mes = '&month=' + ms.join(','), base = `${z.q}&quality_grade=research&locale=es`;
+    const llave = 'hq.natu.' + z.clave + '.' + ms[1];
+    const guardado = local.get(llave, null);
+    if (guardado && Date.now() - guardado.t < 864e5) return guardado;
+    let fauna = await pedir(`observations/species_counts?${base}${mes}&iconic_taxa=${GRUPOS}&per_page=200`), todoElAno = false;
+    if ((fauna.results || []).filter(x => tipoDe(x.taxon)).length < 6){ fauna = await pedir(`observations/species_counts?${base}&iconic_taxa=${GRUPOS}&per_page=200`); todoElAno = true; }
+    const flora = await pedir(`observations/species_counts?${base}${todoElAno ? '' : mes}&iconic_taxa=Plantae&per_page=1`).catch(() => ({ total_results: 0 }));
+    const obs = await pedir(`observations?${base}${todoElAno ? '' : mes}&iconic_taxa=${GRUPOS}&per_page=100&order_by=observed_on`).catch(() => ({ results: [], total_results: 0 }));
+    const d = {
+      t: Date.now(), todoElAno,
+      taxa: (fauna.results || []).map(x => ({ id: x.taxon.id, n: x.count, nom: x.taxon.preferred_common_name || '', sci: x.taxon.name, g: x.taxon.iconic_taxon_name })),
+      especies: fauna.total_results || 0, flora: flora.total_results || 0, nobs: obs.total_results || 0,
+      pts: (obs.results || []).filter(o => o.geojson && o.taxon).map(o => [o.taxon.id, +o.geojson.coordinates[1].toFixed(4), +o.geojson.coordinates[0].toFixed(4)])
+    };
+    try{ local.set(llave, d); }catch(e){}
+    return d;
+  }
+  async function climaDe(z){
+    const u = `https://api.open-meteo.com/v1/forecast?latitude=${z.lat.toFixed(3)}&longitude=${z.lon.toFixed(3)}&current=temperature_2m,precipitation,weather_code,cloud_cover,wind_speed_10m,is_day&daily=sunrise,sunset&timezone=auto&forecast_days=1`;
+    const j = await (await fetch(u)).json();
+    const hh = s => { const m = String(s || '').match(/T(\d\d):(\d\d)/); return m ? +m[1] + m[2] / 60 : null; };
+    const c = j.current || {};
+    return { off: j.utc_offset_seconds || 0, sale: hh(j.daily?.sunrise?.[0]) ?? 6.5, pone: hh(j.daily?.sunset?.[0]) ?? 18.5, temp: c.temperature_2m ?? 18,
+             lluvia: clamp((c.precipitation || 0) / 4, 0, 1), tormenta: (c.weather_code || 0) >= 95, nubes: (c.cloud_cover || 0) / 100, viento: c.wind_speed_10m || 0, code: c.weather_code };
+  }
+  function horaLocal(off){ const d = new Date(Date.now() + off * 1000); return d.getUTCHours() + d.getUTCMinutes() / 60; }
+  const hhmm = h => pad(Math.floor(h)) + ':' + pad(Math.floor((h % 1) * 60));
+
+  /* ---------- el mundo ---------- */
+  let mundo = null, datos = null, Z = null, cargando = false, error = '', pulsos = [], log = [];
+  function armar(d, z, clima){
+    const cuenta = {}, voces = [], max = Math.max(1, ...d.taxa.map(t => t.n));
+    const centro = {};
+    for (const [id, la, lo] of d.pts){ const c = centro[id] || (centro[id] = [0, 0, 0]); c[0] += la; c[1] += lo; c[2]++; }
+    for (const t of d.taxa){
+      const tipo = tipoDe({ iconic_taxon_name: t.g, preferred_common_name: t.nom, name: t.sci });
+      if (!tipo || (cuenta[tipo] = (cuenta[tipo] || 0) + 1) > TOPE[tipo]) continue;
+      let pos;
+      const c = centro[t.id];
+      if (c) pos = { x: clamp(((c[1] / c[2]) - z.lon) / z.hx, -1, 1), y: clamp(-((c[0] / c[2]) - z.lat) / z.hy, -1, 1) };
+      else { let x = (t.id * 40503) >>> 0; const r = () => (x = (x * 1664525 + 1013904223) >>> 0) / 4294967296; const a = r() * 6.283, d0 = Math.sqrt(r()) * .9; pos = { x: Math.cos(a) * d0, y: Math.sin(a) * d0 }; }
+      voces.push({ ...t, tipo, p: perfil(tipo, t.id), pos, peso: .4 + .6 * Math.log(1 + t.n) / Math.log(1 + max), vol: tipo === 'grillo' || tipo === 'chicharra' ? .8 : 1 });
+      if (voces.length >= 26) break;
+    }
+    const sol = clima ? (() => { const h = horaLocal(clima.off); return clamp(Math.sin(Math.PI * (h - clima.sale) / (clima.pone - clima.sale)), 0, 1); })() : .5;
+    const cl = clima ? { ...clima, hora: horaLocal(clima.off), dia: horaLocal(clima.off) > clima.sale && horaLocal(clima.off) < clima.pone, sol } : null;
+    return { voces, clima: cl, flora: clamp(Math.log10(1 + d.flora) / 3, 0, 1), costa: z.costa, coro: 0 };
+  }
+  async function cargar(forzar){
+    if (cargando) return; cargando = true; error = '';
+    const z = zona(); Z = z; pintar();
+    try{
+      const [d, c] = await Promise.all([consultar(z), climaDe(z).catch(() => null)]);
+      if (Z !== z) return;
+      datos = d; mundo = armar(d, z, c); SND.mundo(mundo); log = []; pulsos = [];
+    }catch(e){
+      error = 'no pude consultar iNaturalist';
+      if (!mundo) { mundo = { voces: [], clima: null, flora: .3, costa: z.costa, coro: 0 }; SND.mundo(mundo); }
+    } finally { cargando = false; pintar(); dibujar(); }
+  }
+  // hora y clima del lugar al día (sin volver a pedir las especies)
+  setInterval(async () => {
+    if (!mundo || !mundo.clima || !activo()) return;
+    const c = mundo.clima, h = horaLocal(c.off);
+    c.hora = h; c.dia = h > c.sale && h < c.pone; c.sol = clamp(Math.sin(Math.PI * (h - c.sale) / (c.pone - c.sale)), 0, 1);
+    pintarNiveles();
+  }, 30000);
+  setInterval(async () => { if (mundo && Z && activo()){ try{ const c = await climaDe(Z); mundo.clima = { ...mundo.clima, ...c }; SND.mundo(mundo); }catch(e){} } }, 15 * 6e4);
+
+  /* ---------- ventana ---------- */
+  const visible = () => S && !mode().hidden.includes('natulyric');
+  const suena = () => SND.playing && SND.modo === 'natulyric';
+  const activo = () => visible() || suena();
+  const lienzo = $('nMapa'), g2 = lienzo.getContext('2d');
+  let bordes = null, pedidoBordes = false, anim = false;
+  async function cargarBordes(){
+    if (pedidoBordes) return; pedidoBordes = true;
+    try{ const j = await (await fetch('mapa-rayos.json')).json(); bordes = j.l.map(a => { const o = []; for (let i = 0; i < a.length; i += 2) o.push([a[i] / j.k, a[i + 1] / j.k]); return o; }); dibujar(); }catch(e){ pedidoBordes = false; }
+  }
+  function dibujar(){
+    if (!visible()) return;
+    const dpr = Math.min(devicePixelRatio || 1, 2), w = lienzo.clientWidth, h = lienzo.clientHeight;
+    if (!w || !h) return;
+    if (lienzo.width !== Math.round(w * dpr)){ lienzo.width = Math.round(w * dpr); lienzo.height = Math.round(h * dpr); }
+    g2.setTransform(dpr, 0, 0, dpr, 0, 0); g2.clearRect(0, 0, w, h);
+    if (!Z) return;
+    // encuadre: la zona cabe entera, con la proporción real
+    const kx = Math.cos(Z.lat * RAD), esc = Math.min(w / (2.3 * Z.hx * kx), h / (2.3 * Z.hy));
+    const P = (lo, la) => [w / 2 + (lo - Z.lon) * kx * esc, h / 2 - (la - Z.lat) * esc];
+    const PP = pos => [w / 2 + pos.x * Z.hx * kx * esc, h / 2 + pos.y * Z.hy * esc];
+    if (bordes){
+      g2.strokeStyle = 'rgba(210,210,210,.22)'; g2.lineWidth = .8; g2.beginPath();
+      const [lo0, la1] = [Z.lon - Z.hx * 3, Z.lat + Z.hy * 3], [lo1, la0] = [Z.lon + Z.hx * 3, Z.lat - Z.hy * 3];
+      for (const line of bordes){ let pr = false; for (const [lo, la] of line){ const den = lo > lo0 && lo < lo1 && la > la0 && la < la1; if (!den){ pr = false; continue; } const [x, y] = P(lo, la); pr ? g2.lineTo(x, y) : g2.moveTo(x, y); pr = true; } }
+      g2.stroke();
+    }
+    // contorno de la zona
+    g2.strokeStyle = 'rgba(210,210,210,.18)'; g2.setLineDash([2, 4]); g2.beginPath();
+    if (Z.r){ g2.ellipse(w / 2, h / 2, Z.hx * kx * esc, Z.hy * esc, 0, 0, 6.283); } else { const [x0, y0] = P(Z.lon - Z.hx, Z.lat + Z.hy), [x1, y1] = P(Z.lon + Z.hx, Z.lat - Z.hy); g2.rect(x0, y0, x1 - x0, y1 - y0); }
+    g2.stroke(); g2.setLineDash([]);
+    if (datos){ g2.fillStyle = 'rgba(143,143,143,.45)'; for (const [, la, lo] of datos.pts){ const [x, y] = P(lo, la); g2.fillRect(x - .7, y - .7, 1.4, 1.4); } }
+    if (mundo){ g2.fillStyle = 'rgba(230,230,230,.85)'; for (const v of mundo.voces){ const [x, y] = PP(v.pos); g2.beginPath(); g2.arc(x, y, 2, 0, 6.283); g2.fill(); } }
+    // tú (o el centro de la zona)
+    g2.strokeStyle = '#ffffff'; g2.lineWidth = 1; g2.beginPath(); g2.moveTo(w / 2 - 4, h / 2); g2.lineTo(w / 2 + 4, h / 2); g2.moveTo(w / 2, h / 2 - 4); g2.lineTo(w / 2, h / 2 + 4); g2.stroke();
+    // quien canta ahora: un anillo verde y su nombre
+    const ahora = performance.now();
+    pulsos = pulsos.filter(p => ahora - p.t < 3200);
+    g2.font = '500 10px Inter, Arial, sans-serif'; g2.textBaseline = 'middle';
+    for (const p of pulsos){
+      const [x, y] = PP(p.v.pos), k = (ahora - p.t) / 3200, rr = 3 + k * 16;
+      g2.strokeStyle = `rgba(118,196,17,${(1 - k) * .9})`; g2.beginPath(); g2.arc(x, y, rr, 0, 6.283); g2.stroke();
+      g2.fillStyle = `rgba(210,210,210,${Math.min(1, (1 - k) * 1.6)})`; g2.fillText(p.v.nom || p.v.sci, x + 8, y);
+    }
+    if (pulsos.length && !anim){ anim = true; requestAnimationFrame(() => { anim = false; dibujar(); }); }
+  }
+  function pintarNiveles(){
+    if (!visible()) return;
+    const c = mundo && mundo.clima;
+    $('nEsp').textContent = datos ? (mundo.voces.length + '') : '—';
+    $('nEspS').textContent = datos ? `de ${datos.especies.toLocaleString('es-MX')} especies` : '';
+    $('nCoro').textContent = mundo && suena() ? (Math.round(mundo.coro * 10) / 10).toLocaleString('es-MX') : '—';
+    $('nHora').textContent = c ? hhmm(c.hora) : '—';
+    $('nHoraS').textContent = c ? (c.dia ? 'de día' : 'de noche') + ` · sol ${hhmm(c.sale)}–${hhmm(c.pone)}` : '';
+    $('nClima').textContent = c ? Math.round(c.temp) + '°' : '—';
+    $('nClimaS').textContent = c ? [c.tormenta ? 'tormenta' : c.lluvia > .05 ? 'lluvia' : c.nubes > .6 ? 'nublado' : 'despejado', 'viento ' + Math.round(c.viento) + ' km/h'].join(' · ') : '';
+  }
+  function pintar(){
+    const c = cfg();
+    const sel = $('nZona');
+    const ops = [...Object.entries(ZONAS).map(([k, z]) => [k, z.nombre]), ...c.lugares.map(l => ['p' + l.id, l.nombre])];
+    const html = ops.map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('');
+    if (sel.dataset.h !== html){ sel.innerHTML = html; sel.dataset.h = html; }
+    sel.value = c.zona;
+    const on = suena(); $('nSnd').classList.toggle('on', on); $('nSnd').textContent = on ? '♪ natulyric sonando' : '♪ natulyric';
+    const ms = temporada().map(m => MESES[m - 1]).join(' · ');
+    $('nEstado').innerHTML = cargando ? 'consultando iNaturalist…' : error ? esc(error) + (mundo && mundo.voces.length ? ' · uso lo último guardado' : '')
+      : datos ? `<span class="dot"></span>${esc(Z ? Z.nombre : '')} · ${datos.todoElAno ? 'todo el año (en esta temporada hay pocas observaciones)' : ms}` : '';
+    $('nPie').innerHTML = datos ? `${datos.especies.toLocaleString('es-MX')} especies de fauna y ${datos.flora.toLocaleString('es-MX')} de flora observadas en <a href="https://www.inaturalist.org" target="_blank" rel="noopener">iNaturalist</a> · ${datos.nobs.toLocaleString('es-MX')} observaciones. Los cantos son síntesis, no grabaciones: cada especie tiene una voz inventada según su tipo.`
+      : 'Datos: iNaturalist · los cantos son síntesis.';
+    pintarLog(); pintarNiveles();
+  }
+  function pintarLog(){
+    $('nLog').innerHTML = log.length ? log.map(e => `<li><time>${e.h}</time> <a href="https://www.inaturalist.org/taxa/${e.v.id}" target="_blank" rel="noopener">${esc(e.v.nom || e.v.sci)}</a> ${NOMTIPO[e.v.tipo]}${e.n > 1 ? ' ×' + e.n : ''} <i>${esc(e.v.sci)}</i></li>`).join('')
+      : `<li class="vac">${suena() ? 'escuchando…' : 'enciende ♪ natulyric para oír a los habitantes'}</li>`;
+  }
+  // el motor avisa cada canto con su retraso: la bitácora y el mapa lo muestran cuando suena de verdad
+  SND.alCantar = (v, dt) => setTimeout(() => {
+    if (!mundo || !mundo.voces.includes(v)) return;
+    const c = mundo.clima;
+    const h = c ? hhmm(horaLocal(c.off)) : '';
+    if (log[0] && log[0].v === v && log[0].h === h) log[0].n++;          // la misma especie otra vez: se cuenta, no se repite
+    else { log.unshift({ v, h, n: 1 }); log.length = Math.min(log.length, 6); }
+    pulsos.push({ v, t: performance.now() });
+    if (visible()){ pintarLog(); pintarNiveles(); dibujar(); }
+  }, Math.max(0, dt * 1000));
+
+  $('nZona').onchange = e => { cfg().zona = e.target.value; save(); datos = null; mundo = null; cargar(); };
+  $('nSnd').onclick = () => { if (suena()) SND.stop(); else { SND.setModo('natulyric'); if (!SND.playing) SND.play(); } setTimeout(pintar, 60); };
+  $('nBuscar').onclick = () => { const b = $('nBus'); b.hidden = !b.hidden; if (!b.hidden) $('nQ').focus(); };
+  let busT;
+  $('nQ').oninput = e => {
+    clearTimeout(busT); const q = e.target.value.trim();
+    if (q.length < 3){ $('nRes').innerHTML = ''; return; }
+    busT = setTimeout(async () => {
+      try{
+        const j = await pedir('places/autocomplete?q=' + encodeURIComponent(q) + '&per_page=6');
+        $('nRes').innerHTML = (j.results || []).map(p => `<button class="btn" data-id="${p.id}">${esc(p.display_name || p.name)}</button>`).join('') || '<span class="vac">sin resultados</span>';
+        $('nRes').querySelectorAll('[data-id]').forEach(b => b.onclick = () => {
+          const p = j.results.find(x => x.id === +b.dataset.id), c = cfg();
+          const pol = p.bounding_box_geojson && p.bounding_box_geojson.coordinates && p.bounding_box_geojson.coordinates[0];
+          let bbox;
+          if (pol && pol.length){ const los = pol.map(q => q[0]), las = pol.map(q => q[1]); bbox = [Math.max(...las), Math.max(...los), Math.min(...las), Math.min(...los)].map(v => +v.toFixed(3)); }
+          else { const [la, lo] = String(p.location || '0,0').split(',').map(Number); bbox = [la + .3, lo + .3, la - .3, lo - .3]; }
+          c.lugares = [{ id: p.id, nombre: (p.display_name || p.name).split(',')[0], bbox }, ...c.lugares.filter(l => l.id !== p.id)].slice(0, 6);
+          c.zona = 'p' + p.id; save(); $('nBus').hidden = true; $('nQ').value = ''; $('nRes').innerHTML = ''; datos = null; mundo = null; cargar();
+        });
+      }catch(e){ $('nRes').innerHTML = '<span class="vac">no pude buscar ahora</span>'; }
+    }, 450);
+  };
+  // carga cuando hace falta: la ventana está a la vista o suena Natulyric
+  let antes = '';
+  setInterval(() => {
+    if (!S) return;
+    const quiere = activo(), z = quiere ? zona().clave : '';
+    if (quiere && (z !== antes || (!mundo && !cargando))){ antes = z; cargar(); }
+    if (visible()){ cargarBordes(); pintar(); }
+  }, 2000);
+  addEventListener('resize', () => dibujar());
+  return { cargar, pintar };
 })();
 
 /* ---------- tráfico en vivo (mapa de Waze, se carga solo cuando lo pides) ---------- */
