@@ -1,4 +1,4 @@
-hq v1.9.0 · página de inicio personal
+hq v1.9.1 · página de inicio personal
 Alchemy of Meaning (Alquimia del Significado)
 © 2026 Héctor Cruz Juárez · GPL-3.0-or-later
 
@@ -46,8 +46,8 @@ artefactos). Eliges fila e ícono con un toque y guardas con Enter.
 ACTUALIZAR DESDE UNA VERSIÓN ANTERIOR
 - Sube y reemplaza app.php, api.php, index.php y lib.php. No borres datos/:
   ahí están tu contraseña y tus accesos.
-- Desde la v1.8.0 sube también mapa-rayos.json (el mapa del modo Paisaje).
-  Los modos Productividad y Paisaje aparecen solos; tus modos se conservan.
+- Desde la v1.8.0 sube también mapa-rayos.json (el mapa de la pestaña Fulgor).
+  Las pestañas Productividad, Fulgor y Natulyric aparecen solas; tus modos se conservan.
 
 TABLERO (escritorio)
 - En una pantalla horizontal (laptop, 1080p, 4K) todo se acomoda en columnas y se
@@ -127,7 +127,7 @@ PRODUCTIVIDAD (modo con pomodoro)
   pierde el tiempo. Mientras corre un enfoque, la pantalla no se apaga.
 - La pestaña muestra el tiempo que falta en su título.
 
-PAISAJE (rayos en vivo, de Fulgor)
+FULGOR (pestaña de rayos en vivo; antes se llamaba Paisaje)
 - El fondo se vuelve un mapa negro con los rayos que están cayendo, tomados de los
   satélites GOES de NOAA (sensor GLM, dominio público). Llegan con un minuto de
   retraso, más o menos: cada rayo se reproduce en el momento en que cayó.
@@ -144,11 +144,11 @@ PAISAJE (rayos en vivo, de Fulgor)
 - Cómo llegan los datos: el navegador intenta leer directo de NOAA; si no puede,
   usa tu servidor como puente (api.php?glm). La ventana lo indica: «NOAA directo»
   o «vía tu servidor». El puente solo acepta los archivos de rayos de GOES-19.
-- Datos: solo descarga mientras estás en Paisaje con la pestaña a la vista o
+- Datos: solo descarga mientras estás en Fulgor con la pestaña del navegador a la vista o
   mientras suena Fulgor. Son unos archivos de 0.2–1 MB cada 20 s (cada 60 s en el
   teléfono). El lector de esos archivos (h5wasm, unos MB) se baja la primera vez.
 
-NATULYRIC (mundo sonoro naturalista, en el modo Calma)
+NATULYRIC (pestaña propia: el mapa de la zona ocupa el fondo)
 - Los habitantes son las especies que la gente ha observado en iNaturalist en la zona
   elegida, en esta temporada (este mes, el anterior y el siguiente; si hay muy pocas,
   usa todo el año y lo dice). Aves, ranas, sapos, grillos, chicharras, abejas, coyotes,
@@ -169,7 +169,8 @@ NATULYRIC (mundo sonoro naturalista, en el modo Calma)
 - La ventana: mapa de la zona (puntos = observaciones, blancos = habitantes, verde = quién
   canta ahora), habitantes, cantos por minuto, hora y clima allá, y una bitácora. Cada
   nombre abre la especie en iNaturalist.
-- ♪ natulyric enciende el sonido (también en el bloque Sonido). Funciona con los dados,
+- En la pestaña Natulyric el mapa ocupa toda la pantalla, con el nombre de cada habitante;
+  quien canta se ilumina en verde. ♪ natulyric enciende el sonido (también en el bloque Sonido). Funciona con los dados,
   las sonoridades, el pomodoro y el teléfono bloqueado.
 - Datos: 3 consultas a iNaturalist por zona, guardadas un día en este navegador, y el
   clima del lugar cada 15 minutos. El sonido no descarga nada.
@@ -206,6 +207,10 @@ La versión que tienes subida se ve en el pie de hq, en el menú «···» y en
 pantalla de contraseña. Cada .php la lleva en su primera línea de comentario.
 Al actualizar, sube SIEMPRE los cuatro .php juntos (app, api, index, lib) y mapa-rayos.json.
 
+v1.9.1 · 2026-12-23 · pestañas Fulgor (antes Paisaje) y Natulyric, cada una con su escena de
+          fondo; al entrar, el sonido se prepara para esa pestaña. Fulgor avisa cuando
+          no caen rayos en la vista y ofrece «ir ahí» a la tormenta activa más cercana.
+          Calma vuelve a ser como antes (sin la ventana Natulyric).
 v1.9.0 · 2026-12-23 · Natulyric: mundo sonoro naturalista con las especies observadas en
           iNaturalist en la zona elegida (local 30 km, presets o búsqueda), voces
           sintetizadas por tipo, actividad según la hora y el clima del lugar, mapa y

@@ -1,7 +1,7 @@
 <?php if (!defined('BASE')) { http_response_code(404); exit; } ?>
 <!doctype html>
 <!--
-  hq v1.9.0 (2026-12-23) · página de inicio personal
+  hq v1.9.1 (2026-12-23) · página de inicio personal
   Parte de la colección Alchemy of Meaning (Alquimia del Significado).
   © 2026 Héctor Cruz Juárez · https://hectorcruz.com.mx · GPL-3.0-or-later
   Datos de clima, aire y mar: Open-Meteo (CC BY 4.0) · calidad del aire: Copernicus CAMS.
@@ -578,6 +578,9 @@ body.paisaje{background:#000}
 .tormenta .tmeter i{display:block;height:100%;width:0;background:var(--a-accent);transition:width .5s}
 .tormenta .tline{font-size:var(--a-size-sm);color:var(--a-ink);line-height:1.5}
 .tormenta .tline span{color:var(--a-ink-dim)}
+.tormenta .tfoco{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.tormenta .tfoco .btn{height:22px;flex:none}
+.tormenta .tfoco[hidden]{display:none}
 .tormenta .tctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .tormenta .srng{display:flex;align-items:center;gap:8px;flex:1;min-width:140px}
 .tormenta .tsnd.on{background:var(--a-accent-bg);border-color:var(--a-accent);color:var(--a-accent-ink)}
@@ -607,6 +610,14 @@ body.paisaje{background:#000}
 .natu .nlog i{color:var(--a-ink-dim)}
 .natu .vac{color:var(--a-ink-dim)}
 @container (max-width:380px){ .natu .nlvl{grid-template-columns:1fr 1fr} }
+/* escena Natulyric: el mapa ocupa el fondo; en la ventana se esconde el mapa chico */
+#nFondo{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;display:none;z-index:0}
+body.natuesc #nFondo{display:block}
+body.natuesc #sky{visibility:hidden}
+body.natuesc{background:#000}
+body.natuesc .natu .nmapa{display:none}
+.dash.natuesc #secs{justify-content:space-between}
+.natuesc .sec{background:rgba(10,10,10,.72)}
 /* seis modos de sonido: en ventanas angostas se acomodan en dos renglones en vez de cortarse */
 #sModes{flex-wrap:wrap}
 #sModes button{flex:1 0 auto}
@@ -616,7 +627,7 @@ body.paisaje{background:#000}
 </head>
 <body>
 <canvas id="sky"></canvas>
-<canvas id="rFx"></canvas><canvas id="rMap"></canvas>
+<canvas id="rFx"></canvas><canvas id="rMap"></canvas><canvas id="nFondo"></canvas>
 
 <div class="wrap">
   <div class="top">
@@ -692,6 +703,7 @@ body.paisaje{background:#000}
         </div>
         <div class="tline" id="rClosest"><span>el más cercano:</span> —</div>
         <div class="tline" id="rMove"><span>la actividad cerca:</span> —</div>
+        <div class="tline tfoco" id="rFoco" hidden><span id="rFocoT"></span> <button class="btn" id="rFocoB">ir ahí</button></div>
         <div class="tline" id="rHora"><span>hora de los rayos:</span> —</div>
         <div class="tctl">
           <div class="seg" id="rVista"><button data-v="cerca">cerca</button><button data-v="mx">México</button><button data-v="am">América</button></div>
@@ -1011,15 +1023,19 @@ const CONFIG = {
       order: ['reloj','relojes','sonido','|','buscar','g:Trabajo','g:Artefactos','|','g:Sitios','noticias','|','frase','cielo','ambiente','ventana','trafico'],
       orderMobile: ['sonido','g:Trabajo','g:Artefactos','buscar','reloj','relojes','g:Sitios','noticias','frase','cielo','ambiente','ventana','trafico'], hidden: ['frase','cielo','ambiente','ventana','trafico','pomodoro','tormentas','natulyric'] },
     { id: 'calma', name: 'Calma',
-      order: ['reloj','cielo','frase','|','ventana','sonido','|','natulyric','g:Artefactos','g:Trabajo','|','relojes','buscar','g:Sitios','ambiente','noticias','trafico'],
-      orderMobile: ['reloj','frase','sonido','natulyric','ventana','g:Artefactos','g:Trabajo','cielo','relojes','buscar','g:Sitios','ambiente','noticias','trafico'], hidden: ['relojes','buscar','g:Sitios','ambiente','noticias','trafico','pomodoro','tormentas'] },
+      order: ['reloj','cielo','frase','|','ventana','sonido','|','g:Artefactos','g:Trabajo','|','relojes','buscar','g:Sitios','ambiente','noticias','trafico'],
+      orderMobile: ['reloj','frase','sonido','ventana','g:Artefactos','g:Trabajo','cielo','relojes','buscar','g:Sitios','ambiente','noticias','trafico'], hidden: ['relojes','buscar','g:Sitios','ambiente','noticias','trafico','pomodoro','tormentas','natulyric'] },
     { id: 'productividad', name: 'Productividad',
       order: ['reloj','pomodoro','|','cielo','ambiente','relojes','|','sonido','buscar','g:Trabajo','g:Artefactos'],
       orderMobile: ['pomodoro','reloj','sonido','g:Trabajo','g:Artefactos','buscar','ambiente','cielo','relojes'], hidden: ['ventana','frase','noticias','trafico','g:Sitios','tormentas','natulyric'] },
     // «escena: rayos» cambia el fondo: el cielo se vuelve el mapa de rayos en vivo (Fulgor)
-    { id: 'paisaje', name: 'Paisaje', escena: 'rayos',
+    { id: 'paisaje', name: 'Fulgor', escena: 'rayos',
       order: ['reloj','|','tormentas','sonido'], orderMobile: ['reloj','tormentas','sonido'],
-      hidden: ['relojes','cielo','buscar','ventana','frase','noticias','trafico','ambiente','pomodoro','natulyric','g:Trabajo','g:Artefactos','g:Sitios'] }
+      hidden: ['relojes','cielo','buscar','ventana','frase','noticias','trafico','ambiente','pomodoro','natulyric','g:Trabajo','g:Artefactos','g:Sitios'] },
+    // «escena: natu»: el fondo es el mapa de Natulyric a pantalla completa, con quien canta en verde
+    { id: 'natulyric', name: 'Natulyric', escena: 'natu',
+      order: ['reloj','|','natulyric','sonido'], orderMobile: ['reloj','natulyric','sonido'],
+      hidden: ['relojes','cielo','buscar','ventana','frase','noticias','trafico','ambiente','pomodoro','tormentas','g:Trabajo','g:Artefactos','g:Sitios'] }
   ],
   // Noticias. «local» se arma con la ciudad donde estés.
   feeds: [
@@ -1097,7 +1113,7 @@ let S = null, serverOK = false, saveT = null, pending = false;
 
 function defaults(){
   const old = local.get('base.links.v1', null);   // migra la versión anterior
-  return { v: 2, layoutV: 4, pomo: null, natu: null, links: old || CONFIG.links.slice(), groups: CONFIG.groups.slice(), zones: CONFIG.zones.slice(),
+  return { v: 2, layoutV: 5, pomo: null, natu: null, links: old || CONFIG.links.slice(), groups: CONFIG.groups.slice(), zones: CONFIG.zones.slice(),
            modes: JSON.parse(JSON.stringify(CONFIG.modes)), active: 'completo', feeds: [], newsTab: 'mundo', sonidos: [], radios: CONFIG.radios.map(r => ({ ...r })), rev: 0 };
 }
 // columnas del tablero
@@ -1150,6 +1166,17 @@ function normalize(s){
       } else { m.order.push('natulyric'); m.hidden = [...new Set([...(m.hidden || []), 'natulyric'])]; }
     });
     s.layoutV = 4;
+  }
+  if (s.layoutV < 5){                  // v1.9.1: pestañas Fulgor (antes Paisaje) y Natulyric, cada una con su escena
+    const pa = s.modes.find(m => m.id === 'paisaje'); if (pa && pa.name === 'Paisaje') pa.name = 'Fulgor';
+    const ca = s.modes.find(m => m.id === 'calma'); if (ca && !ca.hidden.includes('natulyric')) ca.hidden.push('natulyric');
+    if (!s.modes.find(m => m.id === 'natulyric')){
+      const m = JSON.parse(JSON.stringify(CONFIG.modes.find(x => x.id === 'natulyric')));
+      const vis = splitCols(m.order).flat(), todos = ['reloj','relojes','cielo','buscar','ventana','frase','noticias','trafico','ambiente','sonido','pomodoro','tormentas','natulyric', ...s.groups.map(g => 'g:' + g)];
+      m.hidden = todos.filter(id => !vis.includes(id));
+      s.modes.push(m);
+    }
+    s.layoutV = 5;
   }
   if (!s.modes.find(m => m.id === s.active)) s.active = s.modes[0].id;
   return s;
@@ -2743,13 +2770,13 @@ const RAYOS = (() => {
   const mapC = $('rMap'), fxC = $('rFx'), mctx = mapC.getContext('2d'), fctx = fxC.getContext('2d');
   let W = 0, H = 0, kx = 1;
   const cam = { lon: -99, lat: 19, scale: 30 };
-  let enVista = false, corriendo = false, dibujando = false, coast = null, mapaPedido = false;
+  let enVista = false, corriendo = false, dibujando = false, coast = null, mapaPedido = false, mapaVacio = false;
 
   /* ---------- proyección ---------- */
   const proj = (lon, lat) => [(lon - cam.lon) * cam.scale * kx + W / 2, -(lat - cam.lat) * cam.scale + H / 2];
   const unproj = (x, y) => [(x - W / 2) / (cam.scale * kx) + cam.lon, -(y - H / 2) / cam.scale + cam.lat];
   function encuadrar(){
-    const v = cfg.view === 'cerca' ? { lon: place.lon, lat: place.lat, span: 16 } : VIEWS[cfg.view] || VIEWS.mx;
+    const v = cfg.view === 'cerca' ? { lon: place.lon, lat: place.lat, span: 16 } : cfg.view === 'foco' && foco ? { lon: foco.lon, lat: foco.lat, span: 18 } : VIEWS[cfg.view] || VIEWS.mx;
     cam.lon = v.lon; cam.lat = v.lat; kx = Math.cos(v.lat * RAD);
     cam.scale = Math.min(W / (v.span * kx), H / (v.span * .62));
   }
@@ -2784,6 +2811,12 @@ const RAYOS = (() => {
     mctx.stroke(); mctx.setLineDash([]);
     mctx.fillStyle = '#ffffff'; mctx.beginPath(); mctx.arc(x, y, 2.5, 0, 6.283); mctx.fill();
     mctx.globalAlpha = 1;
+    if (mapaVacio){                                          // que el negro no parezca una falla
+      mctx.font = '200 15px Inter, Arial, sans-serif'; mctx.textAlign = 'center'; mctx.fillStyle = 'rgba(210,210,210,.55)';
+      mctx.fillText('ahora no caen rayos en esta vista', W / 2, H / 2 + 40);
+      mctx.font = '400 11px Inter, Arial, sans-serif'; mctx.fillStyle = 'rgba(143,143,143,.6)';
+      mctx.fillText('prueba «América» o «ir ahí» en la ventana tormentas', W / 2, H / 2 + 62); mctx.textAlign = 'start';
+    }
   }
 
   /* ---------- luz ---------- */
@@ -2809,7 +2842,8 @@ const RAYOS = (() => {
 
   /* ---------- cola de rayos ---------- */
   let pendientes = [], activos = [], finCola = 0, lotes = [];
-  const enVistaHits = [], cerca = [];                     // tiempos de rayos en la vista; rayos a menos de 600 km {t, km, lat, lon}
+  const enVistaHits = [], cerca = [];
+  let rejilla = [], foco = null, desde = 0;              // [{m: minuto, c: Map(celda → [n, Σlat, Σlon])}] · centro de la vista «ir ahí»                     // tiempos de rayos en la vista; rayos a menos de 600 km {t, km, lat, lon}
   let horaRayo = null;
   function norm01(arr){ let lo = Infinity, hi = -Infinity; for (const v of arr){ if (v < lo) lo = v; if (v > hi) hi = v; } const d = hi - lo || 1; return v => (v - lo) / d; }
   function programar(flashes, inicio){
@@ -2834,6 +2868,8 @@ const RAYOS = (() => {
       const km = haversine(place.lat, place.lon, f.lat, f.lon);
       if (f.lon >= l && f.lon <= r && f.lat >= b && f.lat <= t) enVistaHits.push(now);
       if (km < 600) cerca.push({ t: Date.now(), km, lat: f.lat, lon: f.lon });
+      const mi = Math.floor(Date.now() / 6e4); if (!rejilla.length || rejilla[0].m !== mi){ rejilla.unshift({ m: mi, c: new Map() }); rejilla.length = Math.min(rejilla.length, 5); }
+      const ck = Math.floor(f.lat / 2.5) + ':' + Math.floor(f.lon / 2.5), cc = rejilla[0].c.get(ck) || [0, 0, 0]; cc[0]++; cc[1] += f.lat; cc[2] += f.lon; rejilla[0].c.set(ck, cc);
       if (km < 3000) SND.rayo({ km, rumbo: rumbo(place.lat, place.lon, f.lat, f.lon), dlat: f.lat - place.lat, en: f.en, ar: f.ar });
       if (dibujando) activos.push(f);
     }
@@ -3002,7 +3038,7 @@ const RAYOS = (() => {
   function revisar(){
     const quiere = (enVista && !document.hidden) || suenaFulgor();
     if (quiere && !corriendo){
-      corriendo = true; pendientes = []; activos = []; finCola = 0; lotes = []; vistos = new Set();
+      corriendo = true; pendientes = []; activos = []; finCola = 0; lotes = []; vistos = new Set(); rejilla = []; desde = Date.now();
       if (cfg.fuente === 'demo') arrancarDemo(); else enVivo();
     } else if (!quiere && corriendo){
       corriendo = false; token++; clearInterval(pollT); pollT = null; pendientes = []; activos = []; celdas = [];
@@ -3059,6 +3095,18 @@ const RAYOS = (() => {
       const dist1 = haversine(place.lat, place.lon, la1, lo1), dist2 = haversine(place.lat, place.lon, la2, lo2);
       $('rMove').innerHTML = d < 8 ? '<span>la actividad cerca:</span> casi quieta' : `<span>la actividad cerca:</span> va hacia el ${hacia(rumbo(la1, lo1, la2, lo2))} · ~${Math.round(d * 12)} km/h · ${dist2 < dist1 - 5 ? 'se acerca' : dist2 > dist1 + 5 ? 'se aleja' : 'a la misma distancia'}`;
     } else $('rMove').innerHTML = `<span>la actividad cerca:</span> ${a.length ? 'poca, aún sin dirección clara' : 'sin tormentas cerca'}`;
+    // la tormenta activa más cercana (≥ 15 rayos en 5 min en una celda de 2.5°), para no quedarse viendo un mapa vacío
+    const celdas = new Map();
+    for (const r of rejilla) for (const [k, [n, sl, so]] of r.c){ const c = celdas.get(k) || [0, 0, 0]; c[0] += n; c[1] += sl; c[2] += so; celdas.set(k, c); }
+    let mejor = null;
+    for (const [n, sl, so] of celdas.values()){ if (n < 15) continue; const la = sl / n, lo = so / n, km = haversine(place.lat, place.lon, la, lo); if (!mejor || km < mejor.km) mejor = { la, lo, km, n }; }
+    const vacia = rate === 0 && ahora - desde > 45000;
+    if (mejor && (c300 === 0)){
+      $('rFoco').hidden = false;
+      $('rFocoT').innerHTML = `<span>la tormenta activa más cercana:</span> ${Math.round(mejor.km).toLocaleString('es-MX')} km al ${hacia(rumbo(place.lat, place.lon, mejor.la, mejor.lo))} · ${Math.round(mejor.n / 5)} rayos/min`;
+      $('rFocoB').onclick = () => { foco = { lat: mejor.la, lon: mejor.lo }; cfg.view = 'foco'; encuadrar(); limpiar(); dibujarMapa(); pintar(); };
+    } else $('rFoco').hidden = true;
+    if (vacia !== mapaVacio){ mapaVacio = vacia; dibujarMapa(); }
     let cur = null; for (const l of lotes) if (l.at <= now) cur = l;
     if (cfg.fuente === 'demo') $('rHora').innerHTML = '<span>hora de los rayos:</span> demo · ' + fmtHora(new Date());
     else if (cur && cur.inicio){ const t = new Date(cur.inicio.getTime() + Math.min(20000, now - cur.at)); $('rHora').innerHTML = `<span>hora de los rayos:</span> ${fmtHora(t)} · ${Math.round((ahora - t) / 1000)} s atrás`; }
@@ -3258,21 +3306,23 @@ const NATU = (() => {
   const visible = () => S && !mode().hidden.includes('natulyric');
   const suena = () => SND.playing && SND.modo === 'natulyric';
   const activo = () => visible() || suena();
-  const lienzo = $('nMapa'), g2 = lienzo.getContext('2d');
-  let bordes = null, pedidoBordes = false, anim = false;
+  const chico = $('nMapa'), fondo = $('nFondo');
+  let bordes = null, pedidoBordes = false, anim = false, enEscena = false;
   async function cargarBordes(){
     if (pedidoBordes) return; pedidoBordes = true;
     try{ const j = await (await fetch('mapa-rayos.json')).json(); bordes = j.l.map(a => { const o = []; for (let i = 0; i < a.length; i += 2) o.push([a[i] / j.k, a[i + 1] / j.k]); return o; }); dibujar(); }catch(e){ pedidoBordes = false; }
   }
+  // dibuja en la ventana o, en la pestaña Natulyric, a pantalla completa
   function dibujar(){
     if (!visible()) return;
+    const lienzo = enEscena ? fondo : chico, g2 = lienzo.getContext('2d'), G = enEscena ? 1.6 : 1;
     const dpr = Math.min(devicePixelRatio || 1, 2), w = lienzo.clientWidth, h = lienzo.clientHeight;
     if (!w || !h) return;
-    if (lienzo.width !== Math.round(w * dpr)){ lienzo.width = Math.round(w * dpr); lienzo.height = Math.round(h * dpr); }
+    if (lienzo.width !== Math.round(w * dpr) || lienzo.height !== Math.round(h * dpr)){ lienzo.width = Math.round(w * dpr); lienzo.height = Math.round(h * dpr); }
     g2.setTransform(dpr, 0, 0, dpr, 0, 0); g2.clearRect(0, 0, w, h);
     if (!Z) return;
     // encuadre: la zona cabe entera, con la proporción real
-    const kx = Math.cos(Z.lat * RAD), esc = Math.min(w / (2.3 * Z.hx * kx), h / (2.3 * Z.hy));
+    const kx = Math.cos(Z.lat * RAD), esc = Math.min(w / ((enEscena ? 3.2 : 2.3) * Z.hx * kx), h / ((enEscena ? 2.5 : 2.3) * Z.hy));
     const P = (lo, la) => [w / 2 + (lo - Z.lon) * kx * esc, h / 2 - (la - Z.lat) * esc];
     const PP = pos => [w / 2 + pos.x * Z.hx * kx * esc, h / 2 + pos.y * Z.hy * esc];
     if (bordes){
@@ -3285,18 +3335,33 @@ const NATU = (() => {
     g2.strokeStyle = 'rgba(210,210,210,.18)'; g2.setLineDash([2, 4]); g2.beginPath();
     if (Z.r){ g2.ellipse(w / 2, h / 2, Z.hx * kx * esc, Z.hy * esc, 0, 0, 6.283); } else { const [x0, y0] = P(Z.lon - Z.hx, Z.lat + Z.hy), [x1, y1] = P(Z.lon + Z.hx, Z.lat - Z.hy); g2.rect(x0, y0, x1 - x0, y1 - y0); }
     g2.stroke(); g2.setLineDash([]);
-    if (datos){ g2.fillStyle = 'rgba(143,143,143,.45)'; for (const [, la, lo] of datos.pts){ const [x, y] = P(lo, la); g2.fillRect(x - .7, y - .7, 1.4, 1.4); } }
-    if (mundo){ g2.fillStyle = 'rgba(230,230,230,.85)'; for (const v of mundo.voces){ const [x, y] = PP(v.pos); g2.beginPath(); g2.arc(x, y, 2, 0, 6.283); g2.fill(); } }
+    if (datos){ g2.fillStyle = 'rgba(143,143,143,.45)'; for (const [, la, lo] of datos.pts){ const [x, y] = P(lo, la); g2.fillRect(x - .7 * G, y - .7 * G, 1.4 * G, 1.4 * G); } }
+    if (mundo){
+      g2.fillStyle = 'rgba(230,230,230,.85)'; for (const v of mundo.voces){ const [x, y] = PP(v.pos); g2.beginPath(); g2.arc(x, y, 2 * G, 0, 6.283); g2.fill(); }
+      if (enEscena){                                         // en grande, cada habitante con su nombre tenue
+        g2.font = '400 11px Inter, Arial, sans-serif'; g2.textBaseline = 'middle'; g2.fillStyle = 'rgba(143,143,143,.55)';
+        const cantan = new Set(pulsos.map(p => p.v));
+        for (const v of mundo.voces){ if (cantan.has(v)) continue; const [x, y] = PP(v.pos); g2.fillText(v.nom || v.sci, x + 7, y); }
+      }
+    }
     // tú (o el centro de la zona)
     g2.strokeStyle = '#ffffff'; g2.lineWidth = 1; g2.beginPath(); g2.moveTo(w / 2 - 4, h / 2); g2.lineTo(w / 2 + 4, h / 2); g2.moveTo(w / 2, h / 2 - 4); g2.lineTo(w / 2, h / 2 + 4); g2.stroke();
     // quien canta ahora: un anillo verde y su nombre
     const ahora = performance.now();
     pulsos = pulsos.filter(p => ahora - p.t < 3200);
-    g2.font = '500 10px Inter, Arial, sans-serif'; g2.textBaseline = 'middle';
+    g2.font = `500 ${enEscena ? 14 : 10}px Inter, Arial, sans-serif`; g2.textBaseline = 'middle';
     for (const p of pulsos){
-      const [x, y] = PP(p.v.pos), k = (ahora - p.t) / 3200, rr = 3 + k * 16;
+      const [x, y] = PP(p.v.pos), k = (ahora - p.t) / 3200, rr = (3 + k * 16) * G;
       g2.strokeStyle = `rgba(118,196,17,${(1 - k) * .9})`; g2.beginPath(); g2.arc(x, y, rr, 0, 6.283); g2.stroke();
-      g2.fillStyle = `rgba(210,210,210,${Math.min(1, (1 - k) * 1.6)})`; g2.fillText(p.v.nom || p.v.sci, x + 8, y);
+      g2.fillStyle = `rgba(230,230,230,${Math.min(1, (1 - k) * 1.6)})`; g2.fillText(p.v.nom || p.v.sci, x + 8 * G, y);
+      if (enEscena){ g2.font = 'italic 400 11px Inter, Arial, sans-serif'; g2.fillStyle = `rgba(143,143,143,${Math.min(1, (1 - k) * 1.6)})`; g2.fillText(p.v.sci, x + 8 * G, y + 16); g2.font = '500 14px Inter, Arial, sans-serif'; }
+    }
+    if (enEscena && Z){                                       // pie de la escena: lugar y hora allá
+      const c = mundo && mundo.clima;
+      g2.font = '200 15px Inter, Arial, sans-serif'; g2.fillStyle = 'rgba(210,210,210,.7)'; g2.textBaseline = 'alphabetic'; g2.textAlign = 'center';
+      g2.fillText(`${Z.nombre}${c ? ' · ' + hhmm(c.hora) + ' · ' + Math.round(c.temp) + '°' : ''}`, w / 2, 96);
+      if (!suena()){ g2.font = '400 11px Inter, Arial, sans-serif'; g2.fillStyle = 'rgba(143,143,143,.7)'; g2.fillText('enciende ♪ natulyric para oír a los habitantes', w / 2, 116); }
+      g2.textAlign = 'start';
     }
     if (pulsos.length && !anim){ anim = true; requestAnimationFrame(() => { anim = false; dibujar(); }); }
   }
@@ -3370,10 +3435,17 @@ const NATU = (() => {
     if (!S) return;
     const quiere = activo(), z = quiere ? zona().clave : '';
     if (quiere && (z !== antes || (!mundo && !cargando))){ antes = z; cargar(); }
-    if (visible()){ cargarBordes(); pintar(); }
+    if (visible()){ cargarBordes(); pintar(); if (enEscena && !anim) dibujar(); }
   }, 2000);
   addEventListener('resize', () => dibujar());
-  return { cargar, pintar };
+  function escena(on){
+    if (on === enEscena) return;
+    enEscena = on;
+    if (!on){ const g = fondo.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, fondo.width, fondo.height); }
+    if (on){ cargarBordes(); if (!mundo && !cargando) cargar(); }
+    setTimeout(dibujar, 30);
+  }
+  return { cargar, pintar, escena };
 })();
 
 /* ---------- tráfico en vivo (mapa de Waze, se carga solo cuando lo pides) ---------- */
@@ -3465,6 +3537,7 @@ function renderGroups(){
   });
   $('groupList').innerHTML = [...new Set([...CONFIG.groups, ...groupsOf()])].map(g => `<option value="${esc(g)}">`).join('');
 }
+let ultimaEscena = null;
 function applyLayout(){
   const m = mode(), cont = $('secs');
   dash = isDash(); document.body.classList.toggle('dash', dash);
@@ -3486,9 +3559,17 @@ function applyLayout(){
   cols.forEach(c => { const d = document.createElement('div'); d.className = 'col'; c.forEach(id => d.appendChild(byId[id])); cont.appendChild(d); });
   if (dash && editing){ const d = document.createElement('div'); d.className = 'col newcol'; d.textContent = 'arrastra aquí un bloque · columna nueva'; cont.appendChild(d); }
   // escena «rayos» (Paisaje): el fondo es el mapa de Fulgor; las ventanas se abren a las orillas y el centro queda libre
-  const escena = m.escena === 'rayos';
-  document.body.classList.toggle('paisaje', escena);
-  try{ RAYOS.vista(escena); }catch(e){}
+  const escena = m.escena === 'rayos' || m.escena === 'natu';
+  document.body.classList.toggle('paisaje', m.escena === 'rayos');
+  document.body.classList.toggle('natuesc', m.escena === 'natu');
+  try{ RAYOS.vista(m.escena === 'rayos'); }catch(e){}
+  try{ NATU.escena(m.escena === 'natu'); }catch(e){}
+  // al entrar a una pestaña con escena, el sonido se prepara para ella (si ya sonaba algo, cambia; si no, ▶ la toca)
+  if ((m.escena || '') !== ultimaEscena){
+    ultimaEscena = m.escena || '';
+    const son = { rayos: 'fulgor', natu: 'natulyric' }[ultimaEscena];
+    if (son) try{ if (SND.modo !== son) SND.setModo(son); }catch(e){}
+  }
   if (dash && escena) cont.style.gridTemplateColumns = [...cont.children].map(c => c.classList.contains('newcol') ? 'minmax(160px,240px)' : 'minmax(0,360px)').join(' ');
   else if (dash){
     // el reloj y la ventana piden un poco más de ancho
@@ -3922,7 +4003,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden){ ref
   }
   function frame(now){
     // en Paisaje el fondo es el mapa de rayos: el cielo descansa y revisa cada medio segundo
-    if (document.body.classList.contains('paisaje')){ last = now; if (!still && !document.hidden) setTimeout(() => requestAnimationFrame(frame), 500); return; }
+    if (document.body.classList.contains('paisaje') || document.body.classList.contains('natuesc')){ last = now; if (!still && !document.hidden) setTimeout(() => requestAnimationFrame(frame), 500); return; }
     const dt = Math.min(.05, (now - last) / 1000); last = now; t += dt;
     for (const k of ['alt','cloud','rain','snow','fog','storm','wind','aqi','uv','moon']) cur[k] += ((amb[k] ?? 0) - cur[k]) * Math.min(1, dt * .6);
     const night = clamp((-cur.alt - 2) / 14, 0, 1), day = clamp(cur.alt / 20, 0, 1);
